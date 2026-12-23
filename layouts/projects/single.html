@@ -1,0 +1,177 @@
+{{ define "main" }}
+{{- $dir := .Params.images_folder -}}
+{{- $here := .RelPermalink -}}
+<main id="main" class="cs">
+
+<section class="cs-hero">
+  <div>
+    <h1>{{ .Params.hero.heading }}</h1>
+    <p>{{ .Params.hero.text }}</p>
+  </div>
+  <img src="{{ printf "%s/%s" $dir .Params.hero.image | relURL }}" alt="{{ .Params.hero.alt }}">
+</section>
+<section class="cs-facts">
+  <dl>{{ range .Params.facts }}<div><dt>{{ .label }}</dt><dd><b>{{ .value }}</b>{{ .note }}</dd></div>{{ end }}</dl>
+</section>
+
+{{ range $s := .Params.sections }}
+<section class="sec-{{ .type }} is-{{ .theme }}">
+  {{- with .title }}<h2>{{ . }}</h2>{{ end }}
+  {{- with .lead }}<p class="cs-lead">{{ . }}</p>{{ end }}
+
+  {{- if or (eq .type "text") (eq .type "results") }}
+  {{ with .stats }}{{ partial "stats.html" . }}{{ end }}
+
+  {{- else if eq .type "steps" }}
+  <div class="cs-dots">
+    <svg viewBox="0 0 1300 640" aria-hidden="true">
+      <defs><linearGradient id="dots" gradientUnits="userSpaceOnUse" x1="100" x2="1200" y1="0" y2="0">
+        <stop offset="0" stop-color="#ff6b57"/><stop offset=".2" stop-color="#ffcf33"/><stop offset=".4" stop-color="#2fe0a2"/><stop offset=".6" stop-color="#ff8fd8"/><stop offset=".8" stop-color="#a68bff"/><stop offset="1" stop-color="#4d8dff"/></linearGradient></defs>
+      {{- $d := "M100 330C140 180 210 470 250 370S130 200 200 190 300 400 215 420 160 240 260 210 300 230 320 230C390 230 470 300 440 370S360 340 400 290 440 460 540 450C650 440 650 240 760 240S880 410 980 410 1090 320 1200 320" }}
+      <path class="ghost" d="{{ $d }}"/><path class="line" pathLength="1" d="{{ $d }}"/>
+      <circle class="spark" r="9"><animateMotion dur="7s" begin="indefinite" repeatCount="indefinite" path="{{ $d }}"/></circle>
+    </svg>
+    <ol>{{ range .items }}<li><span>{{ partial "icon.html" .icon }}</span><div><h3>{{ .title }}</h3><p>{{ .text }}</p></div></li>{{ end }}</ol>
+  </div>
+
+  {{- else if eq .type "research" }}
+  <div class="cs-methods">{{ range .items }}<div>{{ partial "icon.html" .icon }}<strong>{{ .big }}</strong><h3>{{ .title }}</h3><p>{{ .text }}</p></div>{{ end }}</div>
+  <h3 class="cs-sub">{{ .people_title }}</h3>
+  <div class="cs-people">{{ range .people }}
+    <div><h4>{{ .group }}</h4><div class="cs-bar" aria-hidden="true"><i style="width:{{ .ap }}%"></i></div>
+    <p><span><b>{{ .ap }}%</b> {{ .a }}</span><span><b>{{ .bp }}%</b> {{ .b }}</span></p></div>{{ end }}
+  </div>
+
+  {{- else if eq .type "flow" }}
+  {{- $n := 0 }}
+  <div class="cs-flow">{{ range .groups }}
+    <div class="cs-group" style="--n:{{ len .screens }}">
+      <div class="cs-group-head"><h3>{{ .title }}</h3><b>{{ .count }}</b><p>{{ .text }}</p></div>
+      <ol>{{ range .screens }}{{ $n = add $n 1 }}<li>
+        <div class="cs-phone"><img loading="lazy" src="{{ printf "%s/%s" $dir .image | relURL }}" width="374" height="812" alt=""></div>
+        <p><b>{{ $n }}</b>{{ .text }}</p></li>{{ end }}</ol>
+    </div>{{ end }}</div>
+
+  {{- else if eq .type "findings" }}
+  <div class="cs-finds">{{ range .items }}<div>
+    <div class="cs-stuck">
+      <div class="cs-screen"><img loading="lazy" src="{{ printf "%s/%s" $dir .image | relURL }}" width="374" height="880" alt="{{ .alt }}">
+        {{- range .points }}<i class="cs-spot" style="top:{{ index .spot 0 }}%;height:{{ index .spot 1 }}%"></i>{{ end }}</div>
+      {{- range $i, $p := .points }}
+      {{- $top := float (index .spot 0) }}{{ $end := add $top (float (index .spot 1)) }}
+      <button type="button" class="cs-pin" aria-expanded="false" aria-label="{{ .label }}" style="top:{{ .pin }}%">{{ add $i 1 }}</button>
+      <div class="cs-bubble" role="status" style="{{ if gt $end 75 }}bottom:calc({{ sub 100 $top }}% + 12px){{ else }}top:calc({{ $end }}% + 12px){{ end }}"><b>{{ .label }}</b><p>{{ .text }}</p></div>
+      {{- end }}
+    </div>
+    <h3>{{ .title }}</h3><ol>{{ range .points }}<li><button type="button">{{ .label }}</button></li>{{ end }}</ol></div>{{ end }}</div>
+
+  {{- else if eq .type "board" }}
+  <div class="cs-board" tabindex="0" role="region" aria-label="{{ .title }}">
+    <div style="width:{{ .width }}px"><img loading="lazy" src="{{ printf "%s/%s" $dir .image | relURL }}" alt="{{ .alt }}">
+    {{- range .notes }}<button type="button" class="cs-dot" style="{{ .style | safeCSS }}" data-color="{{ .color }}" data-title="{{ .title }}" data-text="{{ .text }}" aria-label="{{ .title }}. {{ .text }}"></button>{{ end }}</div>
+  </div>
+  {{- with .notes }}<div class="cs-note-pop" hidden><strong></strong><p></p></div>{{ end }}
+
+  {{- else if eq .type "voices" }}
+  <div class="cs-voices">{{ range .items }}<div><h3>{{ .who }}</h3><blockquote>“{{ .quote }}”</blockquote><p>{{ .text }}</p></div>{{ end }}</div>
+
+  {{- else if eq .type "insight" }}
+  <h2>{{ .text }}</h2><p class="cs-lead">{{ .note }}</p>
+
+  {{- else if eq .type "paths" }}
+  <div class="cs-paths">{{ range .items }}<div><div><h3>{{ .title }}</h3><p>{{ .text }}</p></div><img loading="lazy" src="{{ printf "%s/%s" $dir .image | relURL }}" alt="{{ .alt }}"></div>{{ end }}</div>
+
+  {{- else if eq .type "decisions" }}
+  {{ range .items }}<div class="cs-decision">
+    <div><h3>{{ .title }}</h3>
+      <dl><dt>Before</dt><dd>{{ .before }}</dd><dt>Now</dt><dd>{{ .after }}</dd><dt>Why</dt><dd>{{ .why }}</dd></dl></div>
+    <div class="cs-phones">
+      {{- $t := .title }}
+      {{- with .before_image }}<figure><div class="cs-phone"><img loading="lazy" src="{{ printf "%s/%s" $dir . | relURL }}" width="374" height="812" alt="{{ $t }}: old screen"></div><figcaption>Before</figcaption></figure>{{ end }}
+      <figure><img loading="lazy" src="{{ printf "%s/%s" $dir .image | relURL }}" alt="{{ $t }}: new screen"><figcaption>Now</figcaption></figure>
+    </div></div>{{ end }}
+
+  {{- else if eq .type "wide" }}
+  <img class="cs-wide" loading="lazy" src="{{ printf "%s/%s" $dir .image | relURL }}" alt="{{ .alt }}">
+
+  {{- else if eq .type "tradeoffs" }}
+  <div class="cs-grid3">{{ range .items }}<div><span class="cs-who">{{ .who }}</span><h3>{{ .limit }}</h3><p>{{ .choice }}</p></div>{{ end }}</div>
+
+  {{- else if eq .type "learned" }}
+  <div class="cs-learned">{{ range .items }}<div><h3>{{ .title }}</h3><p>{{ .text }}</p></div>{{ end }}</div>
+  {{- end }}
+  {{- with .note }}{{ if eq $s.type "results" }}<p class="cs-note">{{ . }}</p>{{ end }}{{ end }}
+</section>
+{{ end }}
+
+<section class="ej-work">
+  <h2>More projects</h2>
+  {{- $others := slice }}
+  {{- range hugo.Data.home.projects.items }}{{ if ne (.link | default "" | relURL) $here }}{{ $others = $others | append . }}{{ end }}{{ end }}
+  {{ partial "project-cards.html" $others }}
+</section>
+</main>
+<script>
+/* Draws the line and pops the dots when the section comes into view */
+document.querySelectorAll('.cs-dots').forEach(function (el) {
+  if (!window.IntersectionObserver || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  el.classList.add('wait');
+  new IntersectionObserver(function (hit, io) {
+    if (!hit[0].isIntersecting) return;
+    io.disconnect(); el.classList.add('go');
+    setTimeout(function () { el.classList.add('done'); el.querySelector('animateMotion').beginElement(); }, 3200);
+  }, { threshold: .35 }).observe(el);
+});
+/* Opens the note for a number on the old screens */
+document.querySelectorAll('.cs-finds > div').forEach(function (card) {
+  var pins = card.querySelectorAll('.cs-pin'), notes = card.querySelectorAll('.cs-bubble'), spots = card.querySelectorAll('.cs-spot'), links = card.querySelectorAll('li button');
+  function open(n) {
+    pins.forEach(function (pin, i) {
+      var on = i === n && pin.getAttribute('aria-expanded') === 'false';
+      pin.setAttribute('aria-expanded', on); links[i].setAttribute('aria-expanded', on);
+      notes[i].classList.toggle('on', on); spots[i].classList.toggle('on', on);
+    });
+    card.classList.add('seen');
+  }
+  pins.forEach(function (pin, i) {
+    pin.addEventListener('click', function () { open(i); });
+    links[i].setAttribute('aria-expanded', 'false');
+    links[i].addEventListener('click', function () {
+      open(i);
+      if (pin.getAttribute('aria-expanded') === 'true') pin.scrollIntoView({ block: 'center' });
+    });
+  });
+  card.addEventListener('keydown', function (e) { if (e.key === 'Escape') open(-1); });
+});
+/* Shows a readable copy of a sticky note next to the one you point at, tap or tab to */
+document.querySelectorAll('.cs-note-pop').forEach(function (pop) {
+  var board = pop.previousElementSibling, open = null, at = null;
+  function show(dot) {
+    pop.dataset.color = dot.dataset.color;
+    pop.children[0].textContent = dot.dataset.title;
+    pop.children[1].textContent = dot.dataset.text;
+    pop.hidden = false;
+    var d = dot.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    open = dot; at = d;
+    var x = d.right + 12; if (x + w > innerWidth - 12) x = d.left - w - 12; if (x < 12) x = Math.max(12, (innerWidth - w) / 2);
+    pop.style.left = x + 'px';
+    pop.style.top = Math.max(84, Math.min(d.top, innerHeight - h - 12)) + 'px';
+  }
+  function hide() { pop.hidden = true; open = null; }
+  function moved() {
+    if (!open) return;
+    var d = open.getBoundingClientRect();
+    if (Math.abs(d.left - at.left) + Math.abs(d.top - at.top) > 30) hide();
+  }
+  board.querySelectorAll('.cs-dot').forEach(function (dot) {
+    dot.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') show(dot); });
+    dot.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hide(); });
+    dot.addEventListener('focus', function () { show(dot); });
+    dot.addEventListener('click', function () { show(dot); });
+    dot.addEventListener('blur', hide);
+  });
+  board.addEventListener('scroll', moved); addEventListener('scroll', moved, { passive: true });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+});
+</script>
+{{ end }}

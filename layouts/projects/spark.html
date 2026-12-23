@@ -1,0 +1,150 @@
+{{ define "main" }}
+{{- $p := .Params -}}{{- $dir := .Params.images_folder -}}{{- $here := .RelPermalink -}}
+{{- $css := resources.Get "css/spark.css" | minify -}}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}">
+<main id="main" class="cs sp">
+
+<section class="sp-hero" data-at="0">
+  <div class="sp-words">
+    <span class="sp-badge">{{ $p.hero.badge }}</span>
+    <h1>{{ $p.hero.heading }}</h1>
+    <p>{{ $p.hero.text }}</p>
+    <div class="sp-reel"><ol>{{ range $i, $c := $p.hero.scenes }}<li><button type="button" data-s="{{ .seconds }}"><i></i>{{ .text }}</button></li>{{ end }}</ol>
+      <button type="button" class="sp-play" data-play="{{ $p.hero.play }}" data-pause="{{ $p.hero.pause }}">{{ $p.hero.pause }}</button></div>
+  </div>
+  <div class="sp-film">
+    <div class="sp-screen">{{ range $i, $c := $p.hero.scenes }}<img class="{{ if not $i }}on{{ end }}" src="{{ printf "%s/%s" $dir .image | relURL }}" width="2000" height="1185" alt="Spark on a computer: {{ .text }}"><i class="sp-ring{{ if not $i }} on{{ end }}" style="left:{{ index .box 0 }}%;top:{{ index .box 1 }}%;width:{{ index .box 2 }}%;height:{{ index .box 3 }}%"></i>{{ end }}</div>
+    {{ range $i, $c := $p.hero.scenes }}<div class="sp-talk{{ if not $i }} on{{ end }}"><p class="sp-heard"><small>{{ $p.hero.customer }}</small>{{ .heard }}</p><p class="sp-line">{{ partial "icon.html" "chat" }}<span><small>{{ $p.hero.say_label }}</small>{{ .say }}</span></p></div>{{ end }}
+  </div>
+</section>
+
+<section class="cs-facts sp-facts"><dl>{{ range $p.facts }}<div><dt>{{ .label }}</dt><dd><b>{{ .value }}</b>{{ .note }}</dd></div>{{ end }}</dl></section>
+
+<section class="is-black sp-again" data-mode="0">
+  <h2>{{ $p.again.title }}</h2><p class="cs-lead">{{ $p.again.lead }}</p>
+  <div class="sp-switch" role="group"><button type="button" aria-pressed="true">{{ $p.again.old }}</button><button type="button" aria-pressed="false">{{ $p.again.new }}</button></div>
+  <div class="sp-calls">
+    {{ range $m, $set := slice $p.again.before $p.again.after }}<ol{{ if $m }} hidden{{ end }}>{{ range $i, $c := $set }}<li style="--i:{{ $i }}"><b>{{ .who }}</b><p class="me">{{ $p.again.line }}</p><p>{{ .back }}</p></li>{{ end }}</ol>{{ end }}
+    <p class="sp-count" aria-live="polite"><strong>{{ len $p.again.before }}</strong><span>{{ $p.again.said }}</span></p>
+  </div>
+  <p class="cs-note">{{ $p.again.note }}</p>
+</section>
+
+<section class="is-white sp-old">
+  <h2>{{ $p.old.title }}</h2><p class="cs-lead">{{ $p.old.lead }}</p>
+  <div class="sp-oldwrap">
+    <div class="sp-ie"><div aria-hidden="true">
+      <div class="bar"><u>+ New</u><span>Teammate ▾</span></div>
+      <div class="tabs"><s>Home</s><s>☎ ▪▪▪▪▪▪ ✕</s><s>☎ ▪▪▪▪▪▪▪▪ ✕</s><s class="a">☎ Sam Carter ✕</s></div>
+      <div class="sum"><p><b>Sam Carter</b>Customer since: 3/12/19<br>Case: I-0000000000</p><p><em>CUSTOMER SUMMARY</em>Segment: Emerging<br>CIP status: Verified<br>Legal entity: UK</p><p><em>ACCOUNT SUMMARY</em>Business, unverified<br>Category: 10A</p></div>
+      <div class="low"><div class="menu"><q>Workflow search</q><b>⚑ Wrap up</b>{{ range slice "Favourites" "Accessing Accounts" "Account Security" "Account Setup" "Disputes" "Funding Sources" "General Information" "Payment Holds" }}<span>▸ {{ . }}</span>{{ end }}</div>
+      <div class="body"><p class="ask">Are you calling about a transaction or a change to your account?</p><div class="t2"><s class="a">Dashboard</s><s>Customer Profile</s><s>Financial Info</s><s>Incentives</s><s>Transaction Log</s><s>Activity Log</s><s>Case Log</s></div>
+        <div class="box"><p>Account: 0000 0000 0000<br>Email: sam@example.com<br>Phone: 000 000 0000</p><p>Balance: £0.00<br>Available: £0.00<br>Indicator: <b>Warning</b></p></div>
+        <div class="four"><p>⌄ Transactions <a>View All</a></p><p>⌄ CC Transactions <a>View All</a></p><p>⌄ Disputes <a>View All</a></p><p>⌄ Interactions <a>View All</a></p></div></div></div>
+      <div class="load">⏳ 3.8s</div></div>
+      {{ range $i, $o := $p.old.items }}<button type="button" class="pin p{{ $i }}" aria-pressed="{{ eq $i 0 }}" aria-label="{{ .name }}" data-name="{{ .name }}" data-text="{{ .text }}">{{ add $i 1 }}</button>{{ end }}
+    </div>
+    <div class="sp-pain" aria-live="polite">{{ with index $p.old.items 0 }}<strong>{{ .name }}</strong><p>{{ .text }}</p>{{ end }}</div>
+  </div>
+  <p class="cs-note">{{ $p.old.note }}</p>
+</section>
+
+<section class="sp-blue">
+  <h2>{{ $p.why.title }}</h2><p class="cs-lead">{{ $p.why.lead }}</p>
+  <ul class="sp-routes">{{ range $p.why.routes }}<li{{ if .pick }} class="pick"{{ end }}><h3>{{ .name }}</h3><p><i>+</i>{{ .good }}</p><p><i>−</i>{{ .bad }}</p></li>{{ end }}</ul>
+  <div class="sp-price"><h3>{{ $p.why.price }}</h3><p>{{ $p.why.price_text }}</p></div>
+</section>
+
+<section class="sp-pale sp-map">
+  <h2>{{ $p.screen.title }}</h2><p class="cs-lead">{{ $p.screen.lead }}</p>
+  <div class="sp-pick" role="tablist">{{ range $i, $x := $p.screen.parts }}<button type="button" role="tab" id="st{{ $i }}" aria-controls="sx{{ $i }}" aria-selected="{{ eq $i 0 }}">{{ .name }}</button>{{ end }}</div>
+  <div class="sp-screen lit"><img loading="lazy" src="{{ printf "%s/%s" $dir $p.screen.image | relURL }}" width="2000" height="1185" alt="The Spark screen: Grace's details on the left, the steps in the middle, helpful articles on the right">{{ range $i, $x := $p.screen.parts }}{{ range .boxes }}<i class="sp-spot{{ if not $i }} on{{ end }}" data-p="{{ $i }}" style="left:{{ index . 0 }}%;top:{{ index . 1 }}%;width:{{ index . 2 }}%;height:{{ index . 3 }}%"></i>{{ end }}{{ end }}</div>
+  {{ range $i, $x := $p.screen.parts }}<div class="sp-part" role="tabpanel" id="sx{{ $i }}" aria-labelledby="st{{ $i }}"{{ if $i }} hidden{{ end }}><strong>{{ .head }}</strong><p>{{ .text }}</p></div>{{ end }}
+</section>
+
+<section class="sp-yellow">
+  {{- $c0 := index $p.talk.cases 0 }}
+  <h2>{{ $p.talk.title }}</h2><p class="cs-lead">{{ $p.talk.lead }}</p>
+  <div class="sp-say">
+    <div class="sp-why">{{ range $i, $c := $p.talk.cases }}<button type="button" aria-pressed="{{ eq $i 0 }}" data-knows="{{ .knows }}" data-say="{{ .say }}" data-do="{{ .do }}">{{ .name }}</button>{{ end }}</div>
+    <div class="sp-card" aria-live="polite">
+      <p><small>{{ $p.talk.knows }}</small><b data-f="knows">{{ $c0.knows }}</b></p>
+      <div>{{ partial "icon.html" "chat" }}<p><small>{{ $p.talk.say }}</small><strong data-f="say">{{ $c0.say }}</strong></p></div>
+      <p><small>{{ $p.talk.do }}</small><b data-f="do">{{ $c0.do }}</b></p>
+    </div>
+  </div>
+  <ul class="sp-rules">{{ range $p.talk.rules }}<li><h3>{{ .name }}</h3><p>{{ .text }}</p></li>{{ end }}</ul>
+  <p class="cs-note">{{ $p.talk.note }}</p>
+</section>
+
+<section class="is-white">
+  <h2>{{ $p.versions.title }}</h2><p class="cs-lead">{{ $p.versions.lead }}</p>
+  <div class="sp-vers">{{ range $i, $v := $p.versions.items }}<figure{{ if .last }} class="last"{{ end }}><div><img loading="lazy" src="{{ printf "%s/%s" $dir .image | relURL }}" width="{{ .w }}" height="{{ .h }}" alt="{{ .name }}"></div><figcaption><b>{{ add $i 1 }}</b><h3>{{ .name }}</h3><p>{{ .text }}</p></figcaption></figure>{{ end }}</div>
+</section>
+
+<section class="sp-blue sp-res">
+  <h2>{{ $p.results.title }}</h2>
+  <p class="sp-72"><strong>{{ $p.results.big }}</strong><span>{{ $p.results.big_text }}</span></p>
+  <p class="cs-lead">{{ $p.results.sum }}</p>
+  <ul>{{ range $p.results.items }}<li><strong>{{ .number }}</strong><span>{{ .text }}</span></li>{{ end }}</ul>
+  <p class="cs-note">{{ $p.results.note }}</p>
+</section>
+
+<section class="is-white">
+  <h2>{{ $p.hurdles.title }}</h2>
+  <ul class="sp-hurdles">{{ range $p.hurdles.items }}<li><h3>{{ .name }}</h3><p>{{ .text }}</p><p>{{ .fix }}</p></li>{{ end }}</ul>
+</section>
+
+<section class="is-black">
+  <h2>{{ $p.next.title }}</h2>
+  <ul class="sp-next">{{ range $p.next.items }}<li><h3>{{ .name }}</h3><p>{{ .text }}</p></li>{{ end }}</ul>
+  <p class="cs-note">{{ $p.next.note }}</p>
+</section>
+
+<section class="ej-work">
+  <h2>More projects</h2>
+  {{- $others := slice }}
+  {{- range hugo.Data.home.projects.items }}{{ if ne (.link | default "" | relURL) $here }}{{ $others = $others | append . }}{{ end }}{{ end }}
+  {{ partial "project-cards.html" $others }}
+</section>
+</main>
+<script>
+/* Page behaviour for the Spark case study */
+(function () {
+  var $ = function (q, e) { return Array.prototype.slice.call((e || document).querySelectorAll(q)); };
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function press(set, b, k) { set.forEach(function (x) { x.setAttribute(k || 'aria-pressed', x === b); }); }
+
+  /* The film: loops, rests when out of sight, can be paused */
+  var hero = $('.sp-hero')[0], reel = $('.sp-reel')[0], shots = $('.sp-reel li button'), play = $('.sp-play')[0], on = !calm, seen = true, at = 0, tm;
+  function scene(n) {
+    clearTimeout(tm); at = n; hero.dataset.at = n;
+    ['.sp-film img', '.sp-ring', '.sp-talk'].forEach(function (q) { $(q, hero).forEach(function (e, i) { e.classList.toggle('on', i === n); }); });
+    shots.forEach(function (b, i) { b.classList.toggle('done', i < n); if (i === n) { b.setAttribute('aria-current', 'step'); b.style.setProperty('--t', b.dataset.s + 's'); } else b.removeAttribute('aria-current'); });
+    var run = on && seen; reel.classList.toggle('run', run); play.textContent = on ? play.dataset.pause : play.dataset.play;
+    if (run) tm = setTimeout(function () { scene((at + 1) % shots.length); }, shots[n].dataset.s * 1000);
+  }
+  shots.forEach(function (b, i) { b.addEventListener('click', function () { scene(i); }); });
+  play.addEventListener('click', function () { on = !on; scene(at); });
+  new IntersectionObserver(function (h) { var s = h[0].isIntersecting; if (s !== seen) { seen = s; scene(at); } }, { threshold: .15 }).observe($('.sp-film')[0]);
+  scene(0);
+
+  /* Before and with Spark */
+  var sw = $('.sp-switch button'), sets = $('.sp-calls ol'), num = $('.sp-count strong')[0];
+  sw.forEach(function (b, i) { b.addEventListener('click', function () { press(sw, b); sets.forEach(function (s, k) { s.hidden = k !== i; }); num.textContent = sets[i].children.length; $('.sp-again')[0].dataset.mode = i; }); });
+
+  /* The old tool */
+  var pins = $('.pin'), pain = $('.sp-pain')[0];
+  pins.forEach(function (b) { b.addEventListener('click', function () { press(pins, b); $('strong', pain)[0].textContent = b.dataset.name; $('p', pain)[0].textContent = b.dataset.text; }); });
+
+  /* Parts of the screen */
+  var tabs = $('.sp-pick button'), spots = $('.sp-spot'), parts = $('.sp-part');
+  function part(n) { tabs.forEach(function (t, i) { t.setAttribute('aria-selected', i === n); t.tabIndex = i === n ? 0 : -1; parts[i].hidden = i !== n; }); spots.forEach(function (s) { s.classList.toggle('on', +s.dataset.p === n); }); }
+  tabs.forEach(function (t, i) { t.addEventListener('click', function () { part(i); }); t.addEventListener('keydown', function (e) { var n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -1; if (tabs[n]) { part(n); tabs[n].focus(); } }); }); part(0);
+
+  /* Talking points */
+  var why = $('.sp-why button'), card = $('.sp-card')[0];
+  why.forEach(function (b) { b.addEventListener('click', function () { press(why, b); $('[data-f]', card).forEach(function (e) { e.textContent = b.dataset[e.dataset.f]; }); if (!calm) { var d = $('div', card)[0]; d.style.animation = 'none'; void d.offsetWidth; d.style.animation = ''; } }); });
+})();
+</script>
+{{ end }}

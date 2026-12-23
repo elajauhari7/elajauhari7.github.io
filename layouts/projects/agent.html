@@ -1,0 +1,187 @@
+{{ define "main" }}
+{{- $p := .Params -}}{{- $dir := .Params.images_folder -}}{{- $here := .RelPermalink -}}
+{{- $css := resources.Get "css/agent.css" | minify -}}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}">
+<main id="main" class="cs ag">
+
+<section class="ag-hero">
+  <div class="ag-title">
+    <span class="ag-badge">Vision, not live</span>
+    <h1>{{ range $p.hero.heading }}<span>{{ . }}</span>{{ end }}</h1>
+    <p>{{ $p.hero.text }}</p>
+  </div>
+  <div class="ag-try">
+    <h2>{{ $p.hero.prompt }}</h2>
+    <div class="ag-says">{{ range $i, $t := $p.hero.tries }}<button type="button" aria-pressed="{{ if eq $i 0 }}true{{ else }}false{{ end }}" data-hears="{{ .hears }}" data-next="{{ .next }}" data-helper="{{ .helper }}">{{ .say }}</button>{{ end }}</div>
+    {{- $f := index $p.hero.tries 0 }}
+    <div class="ag-reply" aria-live="polite">
+      <div class="ag-wave" aria-hidden="true">{{ range seq 28 }}<i style="--i:{{ . }};--h:{{ add 18 (mod (mul . 37) 82) }}%"></i>{{ end }}</div>
+      <dl><div><dt>It hears</dt><dd data-f="say">“{{ $f.say }}”</dd></div>
+      <div><dt>It understands</dt><dd data-f="hears">{{ $f.hears }}</dd></div>
+      <div><dt>What it does next</dt><dd data-f="next">{{ $f.next }}</dd></div></dl>
+    </div>
+    <small>{{ $p.hero.note }}</small>
+  </div>
+</section>
+
+<section class="cs-facts ag-facts"><dl>{{ range $p.facts }}<div><dt>{{ .label }}</dt><dd><b>{{ .value }}</b>{{ .note }}</dd></div>{{ end }}</dl></section>
+
+<section class="is-white">
+  <h2>{{ $p.race.title }}</h2>
+  <div class="ag-race" data-watch>{{ range $p.race.items }}
+    <div{{ if .ai }} class="ai"{{ end }}><p><b>{{ .label }}</b>{{ .text }}</p><div class="ag-bar" style="--w:{{ div (mul .min 100.0) 11 }}%"><strong>{{ .min }} min</strong></div></div>{{ end }}
+  </div>
+</section>
+
+<section class="is-grey">
+  <h2>{{ $p.work.title }}</h2><p class="cs-lead">{{ $p.work.lead }}</p>
+  <div class="ag-work">
+    <div class="ag-switch" role="group" aria-label="Compare"><button type="button" aria-pressed="true">{{ $p.work.before }}</button><button type="button" aria-pressed="false">{{ $p.work.after }}</button></div>
+    <ol>{{ range $p.work.items }}<li{{ if .ai }} class="ai"{{ end }}><small><span>You</span><span>{{ if .ai }}AI agent{{ else }}You{{ end }}</span></small><h3>{{ .title }}</h3><p><span>{{ .now }}</span><span>{{ .next }}</span></p></li>{{ end }}</ol>
+  </div>
+</section>
+
+<section class="is-black ag-story" id="story">
+  <h2>{{ $p.story.title }}</h2><p class="cs-lead">{{ $p.story.lead }}</p>
+  <div class="ag-player">
+    <div class="ag-liz" aria-live="polite">{{ range $i, $s := $p.story.steps }}<div{{ if eq $i 0 }} class="on"{{ end }}><time>{{ .time }}</time><h3>{{ .title }}</h3><p>{{ .liz }}</p></div>{{ end }}</div>
+    <div class="ag-phone">{{ range $i, $s := $p.story.steps }}<img{{ if eq $i 0 }} class="on"{{ else }} loading="lazy"{{ end }} src="{{ printf "%s/%s" $dir .image | relURL }}" width="596" height="1250" alt="{{ .title }}">{{ end }}</div>
+    <div class="ag-behind"><h3>Behind the scenes</h3>
+      <ul>{{ range $p.story.helpers }}<li data-who="{{ . }}">{{ . }}</li>{{ end }}</ul>
+      {{ range $i, $s := $p.story.steps }}<p data-who="{{ .who }}"{{ if .rule }} data-rule{{ end }}{{ if eq $i 0 }} class="on"{{ end }}>{{ .ai }}</p>{{ end }}
+    </div>
+  </div>
+  <div class="ag-controls">
+    <button type="button" class="ag-play">Play</button>
+    <ol>{{ range $i, $s := $p.story.steps }}<li><button type="button"{{ if eq $i 0 }} aria-current="step"{{ end }} aria-label="{{ .time }}: {{ .title }}"><i></i><span>{{ .time }}</span></button></li>{{ end }}</ol>
+  </div>
+</section>
+
+<section class="is-white">
+  <h2>{{ $p.ways.title }}</h2>
+  <div class="ag-ways">{{ range $p.ways.items }}<div{{ if .pick }} class="ai"{{ end }}>{{ partial "icon.html" .icon }}{{ if .pick }}<span class="ag-pick">My pick</span>{{ end }}<h3>{{ .title }}</h3><p>{{ .text }}</p><dl><dt>Good</dt><dd>{{ .gain }}</dd><dt>Not so good</dt><dd>{{ .lose }}</dd></dl></div>{{ end }}</div>
+  <p class="cs-lead">{{ $p.ways.note }}</p>
+</section>
+
+<section class="is-grey">
+  <h2>{{ $p.helpers.title }}</h2><p class="cs-lead">{{ $p.helpers.lead }}</p>
+  <div class="ag-team">
+    <div class="ag-voice">{{ partial "icon.html" "agent" }}{{ $p.helpers.voice }}</div>
+    <div class="ag-names" role="tablist">{{ range $i, $h := $p.helpers.items }}<button type="button" role="tab" id="h{{ $i }}" aria-controls="hp{{ $i }}" aria-selected="{{ if eq $i 0 }}true{{ else }}false{{ end }}">{{ partial "icon.html" .icon }}{{ .name }}</button>{{ end }}</div>
+    {{ range $i, $h := $p.helpers.items }}<div class="ag-card" role="tabpanel" id="hp{{ $i }}" aria-labelledby="h{{ $i }}"{{ if gt $i 0 }} hidden{{ end }}><h3>{{ .job }}</h3><dl><div><dt>It can use</dt><dd>{{ .uses }}</dd></div><div><dt>It stops and asks when</dt><dd>{{ .stops }}</dd></div></dl></div>{{ end }}
+  </div>
+</section>
+
+<section class="is-white">
+  <h2>{{ $p.wake.title }}</h2><p class="cs-lead">{{ $p.wake.lead }}</p>
+  <ol class="ag-wake">{{ range $p.wake.items }}<li{{ if .ai }} class="ai"{{ end }}><small>{{ if .ai }}AI on{{ else }}No AI{{ end }}</small><h3>{{ .title }}</h3><p>{{ .text }}</p></li>{{ end }}</ol>
+  <p class="ag-again"><b>{{ $p.wake.again_title }}</b>{{ range $p.wake.again }}<span>{{ . }}</span>{{ end }}</p>
+</section>
+
+<section class="is-grey">
+  <h2>{{ $p.shops.title }}</h2>
+  <div class="ag-shops"><blockquote><p>“{{ $p.shops.quote }}”</p><cite>{{ $p.shops.by }}</cite></blockquote><p>{{ $p.shops.text }}</p></div>
+  <div class="ag-deskbox" tabindex="0" role="region" aria-label="Help desk screen"><img class="ag-desk" loading="lazy" src="{{ printf "%s/%s" $dir $p.shops.image | relURL }}" width="1780" height="615" alt="{{ $p.shops.alt }}"></div>
+  <h3 class="ag-rt">{{ $p.shops.rules_title }}</h3>
+  <ul class="ag-rules">{{ range $p.shops.rules }}<li><span>{{ .if }}</span><b{{ if .person }} class="person"{{ end }}>{{ .then }}</b></li>{{ end }}</ul>
+</section>
+
+<section class="is-white">
+  <h2>{{ $p.ifs.title }}</h2>
+  <div class="ag-ifs">{{ range $p.ifs.items }}<div><div><h3>{{ .title }}</h3><p>{{ .text }}</p></div><img loading="lazy" src="{{ printf "%s/%s" $dir .image | relURL }}" width="596" height="1250" alt="{{ .alt }}"></div>{{ end }}</div>
+</section>
+
+<section class="is-black">
+  <h2>{{ $p.never.title }}</h2><p class="cs-lead">{{ $p.never.lead }}</p>
+  <ul class="ag-never" data-watch>{{ range $i, $n := $p.never.items }}<li style="--i:{{ $i }}"><h3>{{ .title }}</h3><p>{{ .text }}</p></li>{{ end }}</ul>
+</section>
+
+<section class="is-grey ag-muse">
+  <div><h2>{{ $p.muse.title }}</h2><p class="cs-lead">{{ $p.muse.lead }}</p></div>
+  <div>{{ range $p.muse.items }}<figure><img loading="lazy" src="{{ printf "%s/%s" $dir .image | relURL }}" width="596" height="1250" alt="{{ .alt }}"><figcaption>{{ .text }}</figcaption></figure>{{ end }}</div>
+</section>
+
+<section class="is-white">
+  <h2>{{ $p.road.title }}</h2>
+  <ol class="ag-road">{{ range $p.road.items }}<li><small>{{ .when }}</small><h3>{{ .title }}</h3><p>{{ .text }}</p>{{ with .gate }}<b>{{ . }}</b>{{ end }}</li>{{ end }}</ol>
+</section>
+
+<section class="is-blue">
+  <h2>{{ $p.real.title }}</h2>
+  <div class="ag-real"><div><h3>{{ $p.real.real_title }}</h3><ul>{{ range $p.real.real }}<li>{{ . }}</li>{{ end }}</ul></div><div><h3>{{ $p.real.idea_title }}</h3><ul>{{ range $p.real.idea }}<li>{{ . }}</li>{{ end }}</ul></div></div>
+</section>
+
+<section class="ej-work">
+  <h2>More projects</h2>
+  {{- $others := slice }}
+  {{- range hugo.Data.home.projects.items }}{{ if ne (.link | default "" | relURL) $here }}{{ $others = $others | append . }}{{ end }}{{ end }}
+  {{ partial "project-cards.html" $others }}
+</section>
+</main>
+<script>
+/* Draws: page behaviour for the AI agent case study */
+(function () {
+  var $ = function (q, e) { return Array.prototype.slice.call((e || document).querySelectorAll(q)); };
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Try the listener */
+  var reply = $('.ag-reply')[0], tries = $('.ag-says button'), wait;
+  tries.forEach(function (b) {
+    b.addEventListener('click', function () {
+      tries.forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      clearTimeout(wait); reply.classList.add('busy');
+      wait = setTimeout(function () {
+        $('[data-f=say]', reply)[0].textContent = '\u201C' + b.textContent + '\u201D';
+        $('[data-f=hears]', reply)[0].textContent = b.dataset.hears;
+        $('[data-f=next]', reply)[0].textContent = b.dataset.next;
+        reply.classList.remove('busy');
+      }, calm ? 0 : 1100);
+    });
+  });
+
+  /* Who does the work */
+  var work = $('.ag-work')[0], sw = $('.ag-switch button');
+  sw.forEach(function (b, i) { b.addEventListener('click', function () {
+    sw.forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+    work.classList.toggle('next', i === 1);
+  }); });
+
+  /* Liz's 90 seconds */
+  var at = 0, timer, play = $('.ag-play')[0], dots = $('.ag-controls li button'),
+      liz = $('.ag-liz > div'), shots = $('.ag-phone img'), notes = $('.ag-behind > p'), names = $('.ag-behind li');
+  function go(n) {
+    at = n;
+    [liz, shots, notes].forEach(function (set) { set.forEach(function (el, i) { el.classList.toggle('on', i === n); }); });
+    dots.forEach(function (d, i) { d.classList.toggle('past', i <= n); if (i === n) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
+    names.forEach(function (el) { el.classList.toggle('on', el.dataset.who === notes[n].dataset.who); el.classList.toggle('rule', 'rule' in notes[n].dataset); });
+  }
+  function stop() { clearInterval(timer); timer = null; play.textContent = at === liz.length - 1 ? 'Play again' : 'Play'; }
+  play.addEventListener('click', function () {
+    if (timer) return stop();
+    if (at === liz.length - 1) go(0);
+    play.textContent = 'Pause';
+    shots.forEach(function (s) { s.loading = 'eager'; });
+    timer = setInterval(function () { go(at + 1); if (at === liz.length - 1) stop(); }, 3400);
+  });
+  dots.forEach(function (d, i) { d.addEventListener('click', function () { go(i); stop(); }); });
+  go(0);
+
+  /* Helpers */
+  var tabs = $('.ag-names button'), cards = $('.ag-card');
+  tabs.forEach(function (t, i) {
+    function pick(n) { tabs.forEach(function (x, k) { x.setAttribute('aria-selected', k === n); x.tabIndex = k === n ? 0 : -1; cards[k].hidden = k !== n; }); }
+    t.addEventListener('click', function () { pick(i); });
+    t.addEventListener('keydown', function (e) {
+      var n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null;
+      if (n !== null) { n = (n + tabs.length) % tabs.length; pick(n); tabs[n].focus(); }
+    });
+  });
+
+  /* Animate when seen */
+  if (window.IntersectionObserver && !calm) $('[data-watch]').forEach(function (el) {
+    el.classList.add('wait');
+    new IntersectionObserver(function (h, io) { if (h[0].isIntersecting) { io.disconnect(); el.classList.add('go'); } }, { threshold: .4 }).observe(el);
+  });
+})();
+</script>
+{{ end }}

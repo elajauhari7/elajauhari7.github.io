@@ -1,0 +1,18 @@
+{{- $h := hugo.Data.home -}}
+{{- $css := resources.Get "css/portfolio.css" | minify -}}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Baskerville:wght@700&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="{{ $css.RelPermalink }}">
+<a class="ej-skip" href="#main">Skip to content</a>
+<header class="ej-top">
+  <a class="ej-logo" href="{{ site.Home.RelPermalink }}">
+    <span class="ej-logo-mark" aria-hidden="true">{{ substr $h.name 0 1 }}</span>
+    <span><b>{{ $h.name }}</b><small>{{ $h.role }}</small></span>
+  </a>
+  <nav aria-label="Main">
+    {{- range $h.menu }}
+    <a href="{{ site.Home.RelPermalink }}{{ .link }}">{{ .name }}</a>
+    {{- end }}
+  </nav>
+</header>

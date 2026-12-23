@@ -1,0 +1,7 @@
+baseURL = "/"
+locale = "en-us"
+title = "Ela Jauhari | Lead Product Designer"
+theme = "timer-hugo"
+# The theme came with sample pages. They stay on your computer but are not published.
+ignoreFiles = ["content/english/(about|blog|contact|gallery|portfolio|service)/"]
+disableKinds = ["taxonomy", "term", "RSS"]

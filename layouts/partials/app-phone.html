@@ -1,0 +1,6 @@
+{{- /* A phone with one or more long screens inside it. Used on the Wearwise page */ -}}
+<div class="ww-phone">
+  <div class="ww-scr">{{ range .shots }}<img loading="lazy" src="{{ printf "%s/%s" $.dir .image | relURL }}" style="--y:{{ .y | default 0 }}" alt="{{ .alt }}">{{ end }}</div>
+  <img class="ww-status" src="{{ printf "%s/status.webp" .dir | relURL }}" alt="">
+  {{ range .shots }}{{ with .nav }}<img class="ww-nav" src="{{ printf "%s/%s" $.dir . | relURL }}" alt="">{{ else }}<i class="ww-nav"></i>{{ end }}{{ end }}
+</div>

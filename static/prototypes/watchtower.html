@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Watchtower</title>
+<style>
+:root{
+  --bg:#060a14;--card:#0d1426;--card2:#111a31;--line:rgba(148,163,255,.14);--line2:rgba(148,163,255,.24);
+  --ink:#e8ecff;--mut:#8c97b8;--dim:#5b6685;
+  --blue:#4f8cff;--good:#2dd4a0;--warn:#fbbf24;--crit:#ff4d6d;--grey:#8c97b8;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;min-height:100vh;color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif;
+  background:radial-gradient(1000px 520px at 85% -12%,rgba(79,140,255,.12),transparent 60%),var(--bg);
+  font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.app{display:grid;grid-template-columns:76px minmax(0,1fr);min-height:100vh}
+.rail{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 0;border-right:1px solid var(--line);background:rgba(6,10,20,.6);backdrop-filter:blur(8px)}
+.brand{width:40px;height:40px;border-radius:12px;background:rgba(79,140,255,.08);border:1px solid var(--line2);display:grid;place-items:center;margin-bottom:14px}
+.nv{width:60px;border:0;background:none;padding:9px 0 7px;border-radius:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;position:relative}
+.nv svg{width:20px;height:20px}
+.nv:hover{color:var(--ink);background:rgba(148,163,255,.08)}
+.nv.on{color:#fff;background:rgba(79,140,255,.2);box-shadow:inset 0 0 0 1px rgba(79,140,255,.45)}
+.nv .badge{position:absolute;top:2px;right:6px;min-width:16px;height:16px;border-radius:9px;background:var(--crit);color:#fff;font-size:10px;font-weight:700;display:none;place-items:center;padding:0 4px}
+.nv .badge.show{display:grid}
+.main{padding:18px 24px 90px;min-width:0}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.ttl h1{margin:0;font-size:26px;letter-spacing:-.02em;font-weight:700}
+.ttl p{margin:4px 0 0;color:var(--mut);max-width:62ch}
+.cta{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.clock{display:flex;flex-direction:column;align-items:flex-end;line-height:1.05;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-width:96px}
+.clock b{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.clock small{color:var(--mut);font-size:11px;margin-top:3px}
+.prog{width:120px;height:6px;border-radius:4px;background:rgba(148,163,255,.12);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--blue);border-radius:4px}
+.btn{border:1px solid var(--line2);background:var(--card2);border-radius:10px;padding:8px 14px;font-weight:600;font-size:13px;transition:.15s}
+.btn:hover:not(:disabled){border-color:var(--blue);background:#16213f}
+.btn.pri{background:var(--blue);border-color:transparent;color:#fff}
+.btn.run{padding:12px 22px;font-size:15px;border-radius:14px;background:var(--blue);color:#fff;border:0;box-shadow:0 8px 24px rgba(79,140,255,.35);display:inline-flex;align-items:center;gap:8px}
+.btn.run:hover:not(:disabled){filter:brightness(1.1);background:var(--blue)}
+.btn.sm{padding:5px 10px;font-size:12px;border-radius:8px}
+.btn.ok{background:rgba(45,212,160,.15);border-color:rgba(45,212,160,.5);color:#8ff0cf}
+.btn.no{color:var(--mut)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--card2);padding:7px 11px;font-size:12px;color:var(--mut)}
+.seg button.on{background:rgba(79,140,255,.28);color:#fff}
+.sw{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:12.5px;cursor:pointer;user-select:none}
+.sw input{accent-color:var(--blue);width:16px;height:16px}
+.menu{position:relative}
+.pop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:250px;background:#0f1730;border:1px solid var(--line2);border-radius:12px;padding:6px;display:none;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.menu.open .pop{display:block}
+.pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 11px;border-radius:8px;font-size:13px}
+.pop button:hover{background:rgba(79,140,255,.18)}
+.pop small{display:block;color:var(--mut);font-size:11.5px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.card{background:linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+.card h3{margin:0 0 12px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h3 em{font-style:normal;color:var(--ink);text-transform:none;letter-spacing:0;font-weight:500;font-size:12px}
+.kpis{grid-column:1/-1;display:grid;grid-template-columns:1.5fr repeat(5,1fr);gap:12px}
+.kpi{padding:14px 16px}
+.kpi .l{color:var(--mut);font-size:12px;margin-bottom:6px}
+.kpi .n{font-size:32px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.kpi .s{color:var(--mut);font-size:12px;margin-top:6px}
+.kpi.hot .n{color:var(--crit)}
+.fleet .row{display:flex;align-items:baseline;gap:8px}
+.fleet .row span{color:var(--mut);font-size:12px}
+.stack{display:flex;height:8px;border-radius:5px;overflow:hidden;margin:10px 0 8px;background:rgba(148,163,255,.1)}
+.stack i{display:block;height:100%;transition:width .4s}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--mut);font-size:12px}
+.leg b{color:var(--ink);font-weight:600}
+.dotc{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--c)}
+.map{grid-column:span 8;display:flex;flex-direction:column}
+.queue{grid-column:span 4;display:flex;flex-direction:column}
+.feed,.chart{grid-column:span 6}
+.regions{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:10px}
+.rg{border:1px solid var(--line);border-radius:12px;background:rgba(8,14,30,.55);min-height:118px;display:flex;flex-direction:column;min-width:0}
+.big .rg{min-height:176px}
+.rh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:12px}
+.rh b{font-weight:600}
+.rc{display:flex;gap:10px;color:var(--dim);font-size:11.5px}
+.rc .r{color:var(--crit);font-weight:600}.rc .a{color:var(--warn);font-weight:600}
+.rb{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;padding:12px}
+.sd{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);background:rgba(17,26,49,.7);border-radius:999px;padding:4px 11px 4px 8px;font-size:12px;font-weight:500;color:var(--ink);transition:border-color .2s,background .2s}
+.sd:hover,.sd:focus-visible{border-color:var(--c);background:#16213f}
+.sd .dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none;position:relative}
+.sd .lab em{font-style:normal;color:var(--dim);font-size:10px;margin-right:5px}
+.sd.s-red{border-color:rgba(255,77,109,.55)}
+.sd.s-red .dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--crit);opacity:0;animation:ping 1.6s ease-out infinite}
+@keyframes ping{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.2);opacity:0}}
+.big .rb{gap:5px;padding:10px 12px}
+.big .sd{padding:0;border:0;background:none;width:13px;height:13px;justify-content:center}
+.big .sd .lab{display:none}
+.big .sd .dot{width:11px;height:11px}
+.big .sd:hover .dot{transform:scale(1.35)}
+.s-good{--c:var(--good)}.s-attn{--c:var(--warn)}.s-red{--c:var(--crit)}.s-maint{--c:var(--grey)}
+.maplegend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--mut);margin-top:12px}
+.tip{position:fixed;z-index:90;pointer-events:none;background:#0f1730;border:1px solid var(--line2);border-radius:10px;padding:8px 11px;font-size:12.5px;max-width:260px;box-shadow:0 12px 30px rgba(0,0,0,.5);display:none}
+.tip b{display:block}
+.tip span{color:var(--mut)}
+.sd[hidden]{display:none}
+.regions[hidden],.mapbox[hidden],.pin[hidden]{display:none}
+@keyframes dash{to{stroke-dashoffset:-18}}
+@keyframes ring{0%{transform:scale(.85);opacity:.8}100%{transform:scale(1.8);opacity:0}}
+.mapbox{position:relative;flex:1;min-height:390px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:rgba(8,14,30,.55)}
+.mapbox::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(140,160,255,.16) 1px,transparent 1.6px);background-size:22px 22px;opacity:.6}
+.links{position:absolute;inset:0;width:100%;height:100%}
+.link{display:none;stroke:var(--crit);stroke-width:1.4;vector-effect:non-scaling-stroke;stroke-dasharray:3 6;animation:dash 1.2s linear infinite}
+.link.l-red{display:inline}
+.core{position:absolute;left:50%;top:50%;width:56px;height:56px;transform:translate(-50%,-50%);border-radius:50%;background:#14203f;border:1px solid rgba(138,169,232,.5);display:grid;place-items:center;z-index:3}
+.core::before,.core::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid rgba(138,169,232,.35);animation:ring 3.2s ease-out infinite}
+.core::after{animation-delay:1.6s}
+.pin{position:absolute;transform:translate(-50%,-50%);background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:5px;z-index:4;padding:6px;color:var(--ink);cursor:pointer}
+.pin:hover,.pin:focus-visible{z-index:9}
+.pin.s-good{--c:var(--good)}.pin.s-attn{--c:var(--warn)}.pin.s-red{--c:var(--crit)}.pin.s-maint{--c:var(--grey)}
+.pin .dot{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 20%,transparent);position:relative}
+.pin.s-red .dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1.5px solid var(--crit);opacity:0;animation:ping 1.6s ease-out infinite}
+.pin .lab{font-size:11.5px;font-weight:600;background:rgba(7,11,22,.82);padding:2px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.pin .lab em{font-style:normal;color:var(--dim);font-size:10px;margin-right:5px}
+.pin:hover .lab{border-color:var(--c)}
+.mapbox.big .pin{padding:2px}
+.mapbox.big .pin .dot{width:9px;height:9px;box-shadow:none}
+.mapbox.big .pin.s-red .dot::after{inset:-3px;border-width:1px}
+.mapbox.big .pin .lab{display:none}
+.schedchip{display:inline-flex;align-items:center;gap:8px;margin-top:12px;border:1px solid var(--line2);background:var(--card);border-radius:999px;padding:5px 13px;font-size:12.5px;color:var(--mut)}
+.schedchip b{color:var(--ink);font-weight:600}
+.pop.wide{min-width:410px}
+.ph{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;padding:10px 11px 4px}
+.prow{display:flex;align-items:center;gap:10px;padding:4px 11px;flex-wrap:wrap}
+.prow b{font-size:20px;font-weight:700}
+.prow span{color:var(--mut);font-size:12px}
+.pop .prog{width:100%}
+.pop .btn{display:inline-block;width:auto;text-align:center;border:1px solid var(--line2);background:var(--card2);padding:5px 10px}
+.pop .btn:hover{background:#16213f}
+.pop .seg button{display:inline-block;width:auto;white-space:nowrap;padding:7px 10px;border:0;border-radius:0;background:var(--card2);color:var(--mut)}
+.pop .seg button.on{background:rgba(79,140,255,.28);color:#fff}
+.pop .sw{padding:8px 11px}
+.sopts{display:grid;gap:8px;margin-bottom:14px}
+.sopt{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025);cursor:pointer}
+.sopt:hover{border-color:var(--line2)}
+.sopt.on{border-color:rgba(79,140,255,.55);background:rgba(79,140,255,.08)}
+.sopt input{accent-color:var(--blue);width:16px;height:16px;margin-top:2px}
+.sopt b{display:block;font-weight:600}
+.sopt small{color:var(--mut);font-size:12.5px}
+.hr{display:flex;align-items:center;gap:12px}
+.cl{color:var(--dim);font-size:11.5px}
+.none{flex-basis:100%;color:var(--dim);font-size:12.5px;padding:6px 2px}
+.big .sd.s-red .dot::after{animation-name:pingS}
+@keyframes pingS{0%{transform:scale(.8);opacity:.8}100%{transform:scale(1.7);opacity:0}}
+.big.dm .rg{min-height:150px}
+.big.dm .rb{gap:9px;padding:14px}
+.big.dm .sd{width:20px;height:20px}
+.big.dm .sd .dot{width:16px;height:16px}
+.big.ds .rb{gap:3px;padding:8px 10px}
+.big.ds .sd{width:9px;height:9px}
+.big.ds .sd .dot{width:7px;height:7px}
+.big.ds .sd.s-red .dot::after{inset:-2px;border-width:1px}
+.pickrow{display:flex;gap:10px;align-items:flex-start}
+.pickrow>label{display:flex;gap:10px;align-items:center;cursor:pointer;padding-top:7px;white-space:nowrap}
+.pick{position:relative;flex:1;min-width:0}
+.pick input{width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:7px 10px;font:inherit}
+.pick input:focus{outline:2px solid var(--blue);outline-offset:1px}
+.plist{margin-top:6px;border:1px solid var(--line2);border-radius:10px;background:#0f1730;overflow:hidden;display:none}
+.plist.show{display:block}
+.plist button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;border:0;background:none;padding:8px 10px;font-size:13px}
+.plist button:hover{background:rgba(79,140,255,.18)}
+.plist small{color:var(--mut)}
+.plist .more{padding:7px 10px;color:var(--mut);font-size:12.5px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid var(--line2);background:rgba(148,163,255,.08)}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c,var(--mut))}
+.chip.nodot::before{display:none}
+.chip.band{gap:7px}
+.lvl{display:inline-flex;align-items:flex-end;gap:2px;height:11px}
+.lvl i{display:block;width:3px;border-radius:1px;background:rgba(148,163,255,.3)}
+.lvl i:nth-child(1){height:5px}.lvl i:nth-child(2){height:8px}.lvl i:nth-child(3){height:11px}
+.lvl.l1 i:nth-child(1),.lvl.l2 i:nth-child(-n+2),.lvl.l3 i{background:var(--ink)}
+.qs{display:flex;flex-direction:column;gap:10px;overflow:auto;max-height:430px;padding-right:2px}
+.q{border:1px solid var(--line2);border-radius:12px;padding:12px;background:rgba(17,26,49,.7);animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.q .t{font-weight:600;margin:6px 0 2px}
+.q .m{color:var(--mut);font-size:12px}
+.q .a{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.grp{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+.more{color:var(--mut);font-size:12px;text-align:center;padding:2px}
+.empty{color:var(--mut);padding:26px 8px;text-align:center;border:1px dashed var(--line2);border-radius:12px;font-size:13px}
+.brief{margin-top:10px;border-top:1px solid var(--line);padding-top:10px;font-size:12.5px;color:#c8d0ee;display:grid;gap:6px}
+.brief b{color:var(--ink)}
+.feedl{display:flex;flex-direction:column;gap:2px;max-height:330px;overflow:auto}
+.ev{display:grid;grid-template-columns:44px 82px 1fr;gap:8px;align-items:start;padding:6px 4px;border-bottom:1px solid rgba(148,163,255,.07);font-size:12.5px}
+.ev .tm{color:var(--dim)}
+.tag{--c:var(--grey);font-size:10px;font-weight:700;letter-spacing:.06em;padding:2px 6px;border-radius:6px;text-align:center;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.t-SEEN,.t-FLAGGED{--c:var(--warn)}.t-CLEARED,.t-FIXED{--c:var(--good)}.t-OVERDUE{--c:var(--crit)}
+.t-DRAFT,.t-APPROVED,.t-ASSIGNED,.t-ONSITE,.t-RUN{--c:var(--blue)}
+.ev b{font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;color:var(--mut);margin-top:8px}
+.chartsvg{width:100%;height:auto;display:block}
+.view[hidden]{display:none}
+.banner{grid-column:1/-1;display:none;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-radius:14px;border:1px solid rgba(45,212,160,.5);background:rgba(45,212,160,.12)}
+.banner.show{display:flex}
+.kan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
+.col{background:rgba(255,255,255,.02);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:200px}
+.col h4{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);display:flex;justify-content:space-between}
+.col h4 b{color:var(--ink)}
+.tk{border:1px solid var(--line2);background:rgba(17,26,49,.8);border-radius:12px;padding:11px;margin-bottom:10px;cursor:pointer}
+.tk:hover{border-color:var(--blue)}
+.tk .id{color:var(--mut);font-size:11.5px;display:flex;justify-content:space-between;gap:6px;margin-bottom:5px}
+.tk .t{font-weight:600;font-size:13px}
+.tk .m{color:var(--mut);font-size:12px;margin-top:3px}
+.od{color:#ffb4c1;font-weight:600}
+.res h2,.sc h2{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}
+.res .lead,.sc .lead{color:#cdd5f3;max-width:84ch;margin:0 0 16px}
+.fun{display:grid;gap:8px}
+.fr{display:grid;grid-template-columns:230px 1fr 56px;gap:10px;align-items:center;font-size:13px}
+.fr .bar{height:20px;border-radius:7px;background:rgba(148,163,255,.07);overflow:hidden}
+.fr .bar i{display:block;height:100%;border-radius:7px;background:var(--c);min-width:3px;transition:width .5s}
+.fr .v{text-align:right;font-weight:700}
+.stat3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.lst{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:13px;color:#d3daf5}
+.lst li{padding-left:18px;position:relative}
+.lst li::before{content:"";position:absolute;left:2px;top:8px;width:7px;height:7px;border-radius:50%;background:var(--c,var(--blue))}
+.sc h4{margin:0 0 8px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 8px;border-bottom:1px solid rgba(148,163,255,.1);text-align:left}
+th{color:var(--mut);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+td.n,th.n{text-align:right}
+.scroll{overflow:auto}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:min(520px,100vw);z-index:50;background:#0a1124;border-left:1px solid var(--line2);box-shadow:-30px 0 60px rgba(0,0,0,.5);transform:translateX(104%);transition:transform .28s ease;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.dh{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+.dh h2{margin:0 0 6px;font-size:20px}.dh .btn{align-self:flex-start}
+.db{padding:16px 20px 30px;overflow:auto}
+.db h4{margin:18px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.dev{padding:10px 0;border-bottom:1px solid rgba(148,163,255,.09)}
+.dev .r{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;align-items:center}
+.strip{width:100%;height:16px;display:block;border-radius:5px;background:#0a1020}
+.dev .s{color:var(--mut);font-size:12px;margin-top:5px}
+.hl{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--mut);margin:6px 0 0}
+.hl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.scrim{position:fixed;inset:0;background:rgba(2,5,12,.55);z-index:40;display:none}
+.scrim.show{display:block}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,94vw);max-height:88vh;overflow:auto;z-index:60;background:#0b1328;border:1px solid var(--line2);border-radius:18px;padding:22px;display:none;box-shadow:0 40px 90px rgba(0,0,0,.6)}
+.modal.wide{width:min(700px,94vw)}
+.modal.show{display:block}
+.modal h2{margin:8px 0 4px;font-size:21px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:10px 14px;margin-top:14px;font-size:13.5px}
+.kv dt{color:var(--mut)}.kv dd{margin:0}
+.tl{margin:14px 0 0;padding:0;list-style:none;border-left:2px solid var(--line2)}
+.tl li{padding:0 0 10px 14px;position:relative;font-size:13px}
+.tl li::before{content:"";position:absolute;left:-6px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--c,var(--blue))}
+.mh{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.mh h2{margin:0}
+.sub{color:var(--mut);margin:6px 0 14px}
+.opts{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025);margin-bottom:14px}
+.opts label{display:flex;gap:10px;align-items:center;cursor:pointer}
+.opts select{background:var(--card2);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font:inherit;max-width:260px}
+.opts input[type=radio],.opts input[type=checkbox]{accent-color:var(--blue);width:16px;height:16px}
+.runlog{margin-top:16px;display:grid;gap:7px;font-size:13px;min-height:20px}
+.runlog p{margin:0;padding-left:20px;position:relative;opacity:0;animation:in .35s ease forwards;color:#d3daf5}
+.runlog p::before{content:"";position:absolute;left:3px;top:7px;width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.runres{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
+.runres .kpi{padding:10px 12px}.runres .kpi .n{font-size:24px}
+.fab{position:fixed;right:22px;bottom:22px;z-index:65;border:0;border-radius:999px;padding:13px 20px;font-weight:700;display:flex;align-items:center;gap:9px;background:var(--blue);color:#fff;box-shadow:0 10px 28px rgba(79,140,255,.4)}
+.fab .fn{min-width:20px;height:20px;border-radius:10px;background:var(--crit);font-size:11px;display:none;place-items:center;padding:0 6px}
+.fab .fn.show{display:grid}
+.chat{position:fixed;right:22px;bottom:22px;width:min(410px,calc(100vw - 24px));height:min(620px,calc(100vh - 44px));z-index:70;display:none;flex-direction:column;background:#0b1328;border:1px solid var(--line2);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden}
+.chat.open{display:flex}
+.ch{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:rgba(79,140,255,.12)}
+.ch b{display:block;font-size:15px}.ch small{color:var(--mut);font-size:11.5px}
+.ch .btn{margin-left:auto}
+.av{width:34px;height:34px;border-radius:50%;flex:none;background:rgba(79,140,255,.08);border:1px solid var(--line2);display:grid;place-items:center}
+.msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.m{display:flex;gap:8px;max-width:94%}
+.m.u{align-self:flex-end}
+.m .bd{font-size:13.5px}
+.m.u .bd{background:var(--blue);color:#fff;border-radius:14px 14px 4px 14px;padding:8px 12px}
+.m.b .bd{background:rgba(148,163,255,.10);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:9px 12px;color:#dde3fb}
+.m.b .av{width:26px;height:26px;margin-top:2px}
+.bd p{margin:0 0 5px;opacity:0;animation:in .35s ease forwards}.bd p:last-child{margin:0}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.typing{display:flex;gap:4px;padding:4px 2px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.sugg{padding:9px 12px;display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--line);max-height:118px;overflow:auto}
+.sugg .lbl{width:100%;font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.sugg button{border:1px solid var(--line2);background:rgba(79,140,255,.10);color:#bcd2ff;border-radius:999px;padding:5px 11px;font-size:12px;text-align:left}
+.sugg button:hover{background:rgba(79,140,255,.25)}
+.cin{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+.cin input{flex:1;min-width:0;background:var(--card2);border:1px solid var(--line2);border-radius:10px;padding:9px 12px;color:var(--ink);font:inherit}
+.cin input:focus{outline:2px solid var(--blue);outline-offset:1px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#16213f;border:1px solid var(--line2);padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%)}
+@media (max-width:1180px){.kpis{grid-template-columns:repeat(3,1fr)}.map,.queue{grid-column:1/-1}.kan{grid-template-columns:repeat(2,1fr)}.stat3{grid-template-columns:repeat(2,1fr)}.tiles{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}}
+@media (max-width:760px){.app{grid-template-columns:1fr}.rail{position:static;height:auto;flex-direction:row;justify-content:center;padding:8px}.brand{display:none}.main{padding:14px 14px 90px}.kpis{grid-template-columns:repeat(2,1fr)}.feed,.chart{grid-column:1/-1}.kan{grid-template-columns:1fr}.fr{grid-template-columns:130px 1fr 44px}.regions{grid-template-columns:repeat(2,minmax(0,1fr))}.ev{grid-template-columns:40px 70px 1fr}.tiles{grid-template-columns:repeat(2,1fr)}.runres{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.runlog p,.bd p{opacity:1}}
+.astr{display:inline-flex;align-items:center;gap:3px;flex:none}
+.ast{width:9px;height:9px;border-radius:50%;background:var(--good);flex:none}
+.ast.c1{background:var(--warn)}
+.ast.c2,.ast.c3,.ast.c4{background:var(--crit);box-shadow:0 0 0 2px rgba(255,77,109,.28)}
+.ast.c5{background:#223059;box-shadow:inset 0 0 0 1px #3b4d86}
+.ast.cm{background:var(--grey)}
+.sd .dot{display:none}
+.big .sd,.big.dm .sd,.big.ds .sd{width:auto;height:auto;padding:3px 4px;border:0;border-radius:8px;gap:0;background:none}
+.big .ast{width:5px;height:5px}
+.big .astr{gap:1px}
+.big .sd,.big.ds .sd{padding:1px 2px;border-radius:5px}
+.big:not(.dm) .rb{gap:3px}
+.big.dm .sd{padding:3px 4px;border-radius:8px}
+.big.dm .ast{width:8px;height:8px}
+.big.dm .astr{gap:2px}
+.big.ds .ast{width:3px;height:3px}
+.big .sd.s-red{background:rgba(255,77,109,.14)}
+.big .sd.s-attn{background:rgba(251,191,36,.12)}
+.big .sd:hover{background:#16213f}
+.brow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.brow .btn{align-self:auto}
+.brow .btn:not(.run){padding:12px 20px;font-size:14px;border-radius:14px}
+.ibtn{width:32px;height:32px;display:grid;place-items:center;flex:none;border:1px solid var(--line2);background:var(--card2);color:var(--mut);border-radius:9px;padding:0}
+.ibtn:hover,.ibtn:focus-visible{color:#fff;border-color:var(--blue);background:#16213f}
+.sitelist[hidden]{display:none}
+.sitelist{flex:1;min-height:390px;max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:rgba(8,14,30,.55)}
+.sl-h,.sl-r{display:grid;grid-template-columns:1.4fr .9fr 1fr 1.5fr;gap:12px;align-items:center;padding:9px 14px}
+.sl-h{position:sticky;top:0;z-index:1;background:#0b1328;border-bottom:1px solid var(--line);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim)}
+.sl-r{width:100%;text-align:left;border:0;border-bottom:1px solid rgba(148,163,255,.09);background:none;color:var(--ink)}
+.sl-r:hover,.sl-r:focus-visible{background:#16213f}
+.sl-n b{font-weight:600;font-size:13px}
+.sl-n small{display:block;color:var(--dim);font-size:11.5px;margin-top:1px}
+.sl-w{color:var(--mut);font-size:12.5px}
+.sl-m{padding:12px 14px}
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="rail" aria-label="Views">
+  <div class="brand" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8aa9e8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6.4-6.4"/></svg></div>
+  <button class="nv on" data-act="nav" data-v="monitor" aria-label="Monitor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Monitor<span class="badge" id="bdgQ">0</span></button>
+  <button class="nv" data-act="nav" data-v="tickets" aria-label="Tickets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 0 0 8v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2a2 2 0 0 1 0-8V6a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1z"/><path d="M9 9v6M13 9v6"/></svg>Tickets</button>
+  <button class="nv" data-act="nav" data-v="results" aria-label="Results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Results</button>
+  <button class="nv" data-act="nav" data-v="scale" aria-label="Scale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>Scale</button>
+</nav>
+<main class="main">
+  <header class="top">
+    <div class="ttl"><h1 id="appName">Watchtower</h1><p>One operator for every site. It waits out short drops, re-checks once, and drafts one ticket with history and parts when a fault is real.</p>
+      <div class="schedchip" role="status"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="schedTxt"></span></div></div>
+    <div class="cta">
+      <button class="btn run" data-act="openRun"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>Run agent</button>
+      <button class="btn" data-act="sched">Schedule</button>
+      <button class="btn" data-act="chat">Chat</button>
+      <div class="menu" id="tryMenu"><button class="btn" data-act="menu">Demo ▾</button>
+        <div class="pop wide">
+          <div class="ph">Replay of the day</div>
+          <div class="prow"><b id="clk">00:00</b><span id="clkSub">Day 1 · running</span></div>
+          <div class="prow"><div class="prog" title="Progress through the day"><i id="prog"></i></div></div>
+          <div class="prow"><button class="btn sm" id="bPlay" data-act="play">Pause day</button><div class="seg" id="speed" role="group" aria-label="How fast the day plays"><button data-act="speed" data-s="slow" title="The whole day plays in about 2 minutes">Slow · 2 min</button><button data-act="speed" data-s="normal" class="on" title="The whole day plays in about 35 seconds">Normal · 35 sec</button><button data-act="speed" data-s="fast" title="The whole day plays in about 10 seconds">Fast · 10 sec</button></div></div>
+          <div class="ph">Fleet size</div>
+          <div class="prow"><div class="seg" id="scaleSeg" role="group" aria-label="Number of sites"><button data-act="scale" data-n="12" class="on">12 sites</button><button data-act="scale" data-n="120">120 sites</button><button data-act="scale" data-n="600">600 sites</button></div></div>
+          <label class="sw"><input type="checkbox" id="auto" checked> Reviewer approves for me</label>
+          <div class="ph">Try it</div>
+          <button data-act="try" data-k="conn">Fault a charger<small>Waits 30 min, re-checks once, then drafts.</small></button>
+          <button data-act="try" data-k="inv">Fault an inverter in daylight<small>Solar waits 60 min before it raises anything.</small></button>
+          <button data-act="try" data-k="site">Take a whole site offline<small>One site ticket, Most important.</small></button>
+          <button data-act="try" data-k="heal">Recover everything<small>Open drafts are withdrawn, tickets close.</small></button>
+          <div class="prow"><button class="btn sm" data-act="restart">Restart day</button></div>
+        </div></div>
+    </div>
+  </header>
+
+  <section class="view" id="v-monitor">
+    <div class="grid">
+      <div class="banner" id="banner"><div><b>The day is done.</b> <span id="bannerTxt"></span></div><button class="btn pri" data-act="nav" data-v="results">See the results</button></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="card map"><h3>Fleet map <span class="hr"><em id="mapSub"></em><span class="seg" id="viewSeg" role="group" aria-label="How to draw the map"><button data-act="mv" data-v="reg" class="on">Regions</button><button data-act="mv" data-v="hub">Hub</button><button data-act="mv" data-v="list">List</button></span><span class="seg" id="mapSeg" role="group" aria-label="Which sites to show"><button data-act="mf" data-f="all" class="on">All sites</button><button data-act="mf" data-f="prob">Needs a look</button></span></span></h3>
+        <div class="regions" id="regions"></div>
+        <div class="sitelist" id="sitelist" hidden></div>
+        <div class="mapbox" id="mapbox" hidden><svg class="links" id="links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div class="core" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8aa9e8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6.4-6.4"/></svg></div></div>
+        <div class="maplegend"><span><i class="dotc" style="--c:var(--good)"></i>Good</span><span><i class="dotc" style="--c:var(--warn)"></i>Needs attention</span><span><i class="dotc" style="--c:var(--crit)"></i>Red</span><span><i class="dotc" style="--c:var(--grey)"></i>Maintenance</span><span><i class="dotc" style="--c:#223059;box-shadow:inset 0 0 0 1px #3b4d86"></i>Resting at night</span></div></div>
+      <div class="card queue"><h3>Waiting for you <em id="qSub"></em></h3><div class="qs" id="queue"></div></div>
+      <div class="card feed"><h3>What it is doing <span class="seg" id="ffSeg"><button data-act="ff" data-f="all" class="on">All</button><button data-act="ff" data-f="dec">Decisions</button><button data-act="ff" data-f="prob">Problems</button></span></h3><div class="feedl" id="feed"></div></div>
+      <div class="card chart"><h3>The day so far <em>15-minute steps</em></h3><svg class="chartsvg" id="chart" viewBox="0 0 480 230" role="img" aria-label="Faults seen, drafts raised and tickets fixed across the day"></svg>
+        <div class="legend"><span><i class="dotc" style="--c:var(--crit)"></i>Fault seen</span><span><i class="dotc" style="--c:var(--blue)"></i>Draft raised</span><span><i class="dotc" style="--c:var(--good)"></i>Ticket fixed</span></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-tickets" hidden><div class="kan" id="kan"></div></section>
+  <section class="view res" id="v-results" hidden><div id="res"></div></section>
+  <section class="view sc" id="v-scale" hidden><div id="scl"></div></section>
+</main>
+</div>
+
+<aside class="drawer" id="drawer" aria-label="Site detail"></aside>
+<div class="scrim" id="scrim"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+<div class="modal wide" id="runm" role="dialog" aria-modal="true"></div>
+<div class="modal wide" id="schedm" role="dialog" aria-modal="true"></div>
+<button class="fab" id="fab" data-act="chat" aria-label="Open chat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Chat<span class="fn" id="fabN"></span></button>
+<section class="chat" id="chat" aria-label="Chat">
+  <div class="ch"><div class="av"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8aa9e8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6.4-6.4"/></svg></div><div><b id="chatName">Watchtower</b><small>Answers from what it has seen today</small></div><button class="ibtn" data-act="chat" title="Cancel" aria-label="Cancel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="msgs" id="msgs"></div>
+  <div class="sugg" id="sugg"></div>
+  <form class="cin" id="chatf"><input id="chatq" placeholder="Ask about any site or ticket" autocomplete="off" aria-label="Message"><button class="btn pri" type="submit">Send</button></form>
+</section>
+<div class="tip" id="tip"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+'use strict';
+var NAME='Watchtower';
+var STEP=5, DAY=1440;
+var ON=0,PART=1,FAULT=2,OFF=3,OFFL=4,NIGHT=5;
+var WORD=['working','slipping','faulty','switched off','not answering','shut down for the night'];
+var RANK=[2,3,5,4,4,1];
+var COL=['#1f7f5f','#e0a820','#ef4a5f','#ef4a5f','#ef4a5f','#17203b'];
+var BANDS={A:{name:'Most important',h:4,lvl:3},B:{name:'Important',h:24,lvl:2},C:{name:'Routine',h:72,lvl:1}};
+function bandChip(b,txt){var B=BANDS[b];return '<span class="chip nodot band"><span class="lvl l'+B.lvl+'"><i></i><i></i><i></i></span>'+(txt!==undefined?txt:B.name)+'</span>';}
+function isFail(s){return s===FAULT||s===OFF||s===OFFL;}
+function hhmm(m){m=Math.max(0,Math.round(m));var h=Math.floor(m/60)%24,mm=m%60;return (h<10?'0':'')+h+':'+(mm<10?'0':'')+mm;}
+function dur(m){m=Math.round(m);if(m<60)return m+' min';var h=Math.floor(m/60),r=m%60;return r?h+' h '+r+' min':h+' h';}
+function tm(s){var p=s.split(':');return +p[0]*60+ +p[1];}
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+var R=rng(11);
+function rnd(a,b){return a+Math.floor(R()*(b-a+1));}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function median(a){if(!a.length)return null;var b=a.slice().sort(function(x,y){return x-y;}),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2;}
+function plural(n,w,ws){return n+' '+(n===1?w:(ws||w+'s'));}
+function regionOf(x,y){var col=x<34?'West':(x<67?'':'East'),row=y<50?'North':'South';return col?row+' '+col:row;}
+
+var SITE_DEF=[
+ {id:'dun',name:'Dunmow Yard',type:'EV',x:30,y:36,n:2},
+ {id:'eas',name:'Eastcombe Point',type:'EV',x:60,y:22,n:2},
+ {id:'fal',name:'Fallow Court',type:'EV',x:76,y:48,n:4},
+ {id:'gar',name:'Garrick Mews',type:'EV',x:42,y:66,n:2},
+ {id:'jes',name:'Jessop Quay',type:'EV',x:19,y:60,n:2,maint:[480,840]},
+ {id:'kel',name:'Kelby Green',type:'EV',x:86,y:72,n:2},
+ {id:'bir',name:'Birchwood Fields',type:'Solar',x:14,y:21,inv:3},
+ {id:'har',name:'Harbor Road Array',type:'Solar',x:52,y:84,inv:3},
+ {id:'lak',name:'Lakeview Solar',type:'Solar',x:68,y:78,inv:3},
+ {id:'rid',name:'Ridgeline Solar',type:'Solar',x:90,y:30,inv:2},
+ {id:'ced',name:'Cedar Flats',type:'Solar',x:38,y:12,inv:3},
+ {id:'sto',name:'Stonegate Array',type:'Solar',x:8,y:84,inv:3}
+];
+var SCRIPT=[
+ ['03:12','dun','c1',FAULT],['03:20','dun','c2',FAULT],['15:10','dun','c1',ON],['15:12','dun','c2',ON],
+ ['04:40','eas','c1',FAULT],
+ ['02:10','fal','c1',FAULT],['02:25','fal','c1',ON],['02:50','fal','c1',FAULT],['03:02','fal','c1',ON],['03:30','fal','c1',FAULT],['10:20','fal','c1',ON],
+ ['09:00','gar','*',OFFL],['12:30','gar','*',ON],
+ ['09:00','jes','c1',OFF],['13:30','jes','c1',ON],
+ ['10:00','kel','c1',PART],['10:20','kel','c1',ON],['10:40','kel','c1',PART],['11:00','kel','c1',ON],['11:20','kel','c1',PART],['11:40','kel','c1',ON],['12:00','kel','c1',PART],['12:20','kel','c1',ON],
+ ['10:20','bir','i1',FAULT],['16:00','bir','i1',ON],
+ ['13:05','har','i2',FAULT],['13:40','har','i2',ON],
+ ['11:00','lak','i3',PART],['17:30','lak','i3',ON],
+ ['14:20','rid','i1',FAULT],['18:00','rid','i1',ON],
+ ['16:30','sto','*',OFFL],['17:05','sto','*',ON]
+];
+var AN=['Alder','Brook','Clover','Dale','Elm','Fern','Grove','Heath','Iris','Juniper','Kestrel','Linden','Marlow','Nettle','Oakley','Pine','Quarry','Rowan','Sedge','Thorn'];
+var BN=['Court','Yard','Point','Mews','Fields','Array','Quay','Green','Cross','Park','Hill','Flats','Bank','Moor','Row','Common','Works','Reach','Gate','Hub'];
+var CODES={
+ conn:[['GroundFailure','Earth leakage in the charger. Usually a damaged cable or the contactor.',['Contactor','Charging cable']],['PowerSwitchFailure','The switch that feeds the connector will not close. Usually the contactor.',['Contactor','Control board']],['ConnectorLockFailure','The plug lock is stuck. Usually the lock actuator.',['Plug lock actuator']],['PowerMeterFailure','The energy meter reads nothing. Usually the meter module.',['Meter module','Meter cable']]],
+ inv:[['Isolation fault','Insulation resistance is too low. Usually moisture or a damaged DC cable.',['DC cable set','Surge protection module']],['DC overcurrent','Too much current on a string. Usually a failed string fuse.',['String fuse set','Test meter']],['Fan failure','The cooling fan stopped. A wear part.',['Cooling fan','Filter set']]],
+ wx:[['Sensor timeout','The sensor stopped answering. Usually the cable or the logger.',['Irradiance sensor','Logger cable']]],
+ site:[['No signal','Nothing is coming from the site. Usually power to the gateway or the mobile link.',['Gateway power supply','Mobile modem','Spare SIM']]],
+ slip:[['Low output','Output is well below its neighbours on a clear day. Often dirt, a weak string or a fan.',['String fuse set','Cleaning kit']]]
+};
+var NSITES=12, W=null, auto=true, speedMs=120, timer=null, view='monitor', drawerSite=null, renderQueued=false, openBrief={}, armed=null, armedT=null, feedFilter='all';
+var SCHED={k:'live',n:0};
+var SCHED_OPTS=[
+ {k:'live',n:0,label:'As things happen',hint:'Looks at a site the moment it changes. Fastest, and the default.'},
+ {k:'e15',n:15,label:'Every 15 minutes',hint:'A new fault is noticed within 15 minutes. A drop that ends before the next run is never seen.'},
+ {k:'e30',n:30,label:'Every 30 minutes',hint:'Noticed within 30 minutes. Fewer runs, a slower first look.'},
+ {k:'e60',n:60,label:'Every hour',hint:'Noticed within an hour. The cheapest regular option, and the slowest to react.'},
+ {k:'e240',n:240,label:'Every 4 hours',hint:'Noticed within 4 hours. Short faults pass unseen, and some real ones are never drafted.'},
+ {k:'daily',n:1440,label:'Once a day at 08:00',hint:'Reads everything once, at 08:00. The re-check after the wait never happens, so nothing is drafted. Not recommended.'},
+ {k:'manual',n:0,label:'Only when I press Run agent',hint:'Nothing runs by itself. Faults wait unseen until you run it.'}
+];
+function schedOpt(k){return SCHED_OPTS.filter(function(o){return o.k===k;})[0];}
+function isRunTime(t){var k=SCHED.k;if(k==='live')return true;if(k==='manual')return false;if(k==='daily')return t===480;return t%SCHED.n===0;}
+function nextRunIn(now){var k=SCHED.k,nx;if(k==='daily')nx=now<480?480:null;else nx=(Math.floor(now/SCHED.n)+1)*SCHED.n;if(nx===null||nx>DAY)return null;return nx-now;}
+var pickedSite=null, listLimit=100, listHTML='', mapFilter='all', mapView=null, pinEls={}, regEls={}, hubEls={}, linkEls={}, devEls={}, chatOpen=false, acts=[], lastFollow=[], sugSig='';
+
+/* ---------- world ---------- */
+function mkSite(sd){
+  var s={id:sd.id,name:sd.name,type:sd.type,x:sd.x,y:sd.y,region:regionOf(sd.x,sd.y),maint:sd.maint||null,devs:[],fSeen:0,cleared:0,drafts:0,tickets:0,looks:0,openDraft:null,openTicket:null,idx:W.sites.length};
+  function add(key,name,kind,solar){var d={id:s.id+'-'+key,key:key,site:s,name:name,kind:kind,solar:solar,base:ON,st:ON,hist:new Uint8Array(96).fill(255),run:null,openDraft:null,openTicket:null,rejected:false,partialSince:null,pEp:[],slipDone:false,hist13:rnd(0,4),rejectReason:null,flagged:false,downSince:null};s.devs.push(d);W.devs.push(d);}
+  if(sd.type==='EV'){for(var i=0;i<sd.n;i++){var ch=Math.floor(i/2)+1,cn=(i%2)+1;add('c'+(i+1),'Charger 0'+ch+' · connector '+cn,'conn',false);}}
+  else{for(var j=1;j<=sd.inv;j++)add('i'+j,'Inverter 0'+j,'inv',true);add('wx','Weather station','wx',true);}
+  W.sites.push(s);W.byId[s.id]=s;return s;
+}
+function build(){
+  R=rng(11);
+  W={now:0,sites:[],byId:{},devs:[],logs:[],drafts:[],tickets:[],waiting:[],events:[],ei:0,did:0,tid:1040,rid:0,ended:false,peakLooks:0,peakWaiting:0,stepLooks:0,runsDone:0,lastRun:null,
+     ser:{f:new Array(96).fill(0),d:new Array(96).fill(0),x:new Array(96).fill(0)},
+     st:{changes:0,faults:0,cleared:0,skipMaint:0,nightIgnored:0,dupes:0,merged:0,drafts:0,approved:0,rejected:0,withdrawn:0,fixed:0,overdue:0,flagged:0,looks:0,manual:0,missed:0,ttd:[],ttf:[]}};
+  SITE_DEF.forEach(mkSite);
+  var touched={};
+  SCRIPT.forEach(function(e){
+    var s=site(e[1]);var list=e[2]==='*'?s.devs:[dev(s,e[2])];
+    list.forEach(function(d){touched[d.id]=1;W.events.push({t:tm(e[0]),d:d,st:e[3]});});
+  });
+  dev(site('rid'),'i1').rejectReason='A repair for this inverter is already booked.';
+  var pool=W.devs.filter(function(d){return !touched[d.id];});
+  var last={};
+  for(var k=0;k<26;k++){
+    var d=pool[rnd(0,pool.length-1)];
+    var start=d.solar?rnd(84,204)*5:rnd(0,276)*5;
+    var len=rnd(1,4)*5;
+    if(last[d.id]!==undefined && start<last[d.id]+30) continue;
+    last[d.id]=start+len;
+    var st=R()<.7?FAULT:OFFL;
+    W.events.push({t:start,d:d,st:st});W.events.push({t:start+len,d:d,st:ON});
+  }
+  if(NSITES>12)genExtras(touched);
+  W.events.sort(function(a,b){return a.t-b.t;});
+  W.devs.forEach(function(d){d.st=eff(d,0);});
+}
+function genExtras(touched){
+  function push(t,d,st){W.events.push({t:t,d:d,st:st});}
+  function dayStart(d){return d.solar?rnd(84,204)*5:rnd(0,276)*5;}
+  for(var i=0;i<NSITES-12;i++){
+    var type=R()<.5?'EV':'Solar',x=6+R()*88,y=8+R()*82;
+    if(Math.abs(x-50)<8&&Math.abs(y-50)<10)x=x<50?x-12:x+12;
+    var sd={id:'s'+i,name:AN[i%20]+' '+BN[Math.floor(i/20)%20]+(i>=400?' '+(Math.floor(i/400)+1):''),type:type,x:Math.round(x*10)/10,y:Math.round(y*10)/10};
+    if(type==='EV')sd.n=R()<.3?4:2;else sd.inv=rnd(2,4);
+    if(R()<.02){var m0=rnd(6,14)*60;sd.maint=[m0,m0+rnd(3,6)*60];}
+    var s=mkSite(sd),devs=s.devs,d=devs[rnd(0,devs.length-1)],r=R();
+    if(r<.12){var st=R()<.65?FAULT:(R()<.5?OFF:OFFL),t0=dayStart(d),len=R()<.3?DAY:rnd(24,120)*5;push(t0,d,st);if(t0+len<DAY)push(t0+len,d,ON);touched[d.id]=1;}
+    else if(r<.15){var t1=dayStart(devs[0]),l1=rnd(14,48)*5;devs.forEach(function(x2){push(t1,x2,OFFL);push(t1+l1,x2,ON);touched[x2.id]=1;});}
+    else if(r<.19){var t2=dayStart(d);for(var k=0;k<4;k++){push(t2+k*40,d,PART);push(t2+k*40+20,d,ON);}touched[d.id]=1;}
+    else if(r<.23){var t3=dayStart(d);push(t3,d,PART);push(t3+rnd(30,60)*5,d,ON);touched[d.id]=1;}
+    else if(r<.25&&s.maint){push(s.maint[0]+60,d,OFF);push(s.maint[0]+120,d,ON);touched[d.id]=1;}
+    for(var b=rnd(0,2);b>0;b--){var bd=devs[rnd(0,devs.length-1)];if(touched[bd.id])continue;var bs=dayStart(bd),bl=rnd(1,4)*5;push(bs,bd,R()<.7?FAULT:OFFL);push(bs+bl,bd,ON);touched[bd.id]=1;}
+  }
+}
+function site(id){return W.byId[id];}
+function dev(s,key){return s.devs.filter(function(d){return d.key===key;})[0];}
+function eff(d,t){if(d.solar&&d.base===ON&&(t<345||t>=1125))return NIGHT;return d.base;}
+function inMaint(s){return !!s.maint&&W.now>=s.maint[0]&&W.now<s.maint[1];}
+function log(tag,s,text){W.logs.unshift({t:W.now,tag:tag,site:s?s.name:'',text:text});if(W.logs.length>600)W.logs.pop();}
+function cellNow(){return Math.min(95,Math.max(0,Math.floor((W.now-1)/15)));}
+function look(S){S.looks++;W.st.looks++;W.stepLooks++;}
+
+/* ---------- the operator ---------- */
+function stepSim(){
+  if(W.ended)return;
+  var t0=W.now,t1=t0+STEP;W.stepLooks=0;
+  while(W.ei<W.events.length&&W.events[W.ei].t<=t1){var e=W.events[W.ei++];e.d.base=e.st;}
+  W.now=t1;
+  if(t0<1125&&t1>=1125){var n=W.devs.filter(function(d){return d.solar&&d.base===ON;}).length;W.st.nightIgnored+=n;log('IGNORED',null,'The sun is down. '+n+' solar devices shut down for the night. That is not a fault.');}
+  W.devs.forEach(function(d){var s=eff(d,t1);if(s!==d.st){var o=d.st;d.st=s;onChange(d,o,s);}});
+  if(isRunTime(t1)){
+    if(SCHED.k!=='live'){noticeUnseen(null);W.devs.forEach(function(d){if(d.pEp.length&&!d.flagged)flapCheck(d);});W.runsDone++;W.lastRun=W.now;}
+    checkRuns();checkSlipping();
+  }
+  processDrafts();processTickets();
+  var c=cellNow();
+  W.devs.forEach(function(d){var cur=d.hist[c];if(cur===255||RANK[cur]<RANK[d.st])d.hist[c]=d.st;});
+  var wn=0;W.drafts.forEach(function(x){if(x.state==='waiting')wn++;});
+  W.peakWaiting=Math.max(W.peakWaiting,wn);W.peakLooks=Math.max(W.peakLooks,W.stepLooks);
+  if(W.now>=DAY){W.ended=true;pause();onEnd();}
+  queueRender();
+}
+function onChange(d,o,s){
+  var S=d.site;W.st.changes++;
+  if(s===PART&&o!==PART){d.partialSince=W.now;d.pEp.push(W.now);if(SCHED.k==='live')flapCheck(d);}
+  if(o===PART&&s!==PART){d.partialSince=null;}
+  if(isFail(s)&&!isFail(o)){
+    d.downSince=W.now;
+    W.st.faults++;S.fSeen++;W.ser.f[cellNow()]++;
+    if(inMaint(S)){W.st.skipMaint++;log('SKIPPED',S,d.name+' is '+WORD[s]+', but the site is in planned maintenance until '+hhmm(S.maint[1])+'. Nothing is raised.');return;}
+    if(d.openDraft||d.openTicket||d.rejected){W.st.dupes++;log('SKIPPED',S,d.name+' is '+WORD[s]+'. A draft or ticket is already open for it, so there is no second one.');return;}
+    if(d.run&&(d.run.state==='waiting'||d.run.state==='unseen'))return;
+    var grace=d.solar?60:30,live=SCHED.k==='live';
+    var r={id:++W.rid,dev:d,site:S,seen:live?W.now:null,began:W.now,grace:grace,state:live?'waiting':'unseen',st:s,force:false};
+    d.run=r;W.waiting.push(r);
+    if(live){look(S);log('SEEN',S,d.name+' is '+WORD[s]+'. Waiting '+grace+' min before anything is raised. Some quiet spells end on their own.');}
+  }
+  if(!isFail(s)&&isFail(o)){d.rejected=false;d.downSince=null;}
+}
+function flapCheck(d){
+  var n=d.pEp.filter(function(t){return t>W.now-120;}).length;
+  if(n>=3&&!d.flagged){d.flagged=true;W.st.flagged++;log('FLAGGED',d.site,d.name+' has dropped in and out '+n+' times in 2 hours. The site is marked Needs attention. A flap does not get a ticket.');}
+}
+function checkRuns(only){
+  var dueAll=W.waiting.filter(function(r){return r.state==='waiting'&&(W.now>=r.seen+r.grace||r.force)&&(!only||r.site===only);});
+  if(!dueAll.length)return;
+  var by={},order=[];
+  dueAll.forEach(function(r){var k=r.site.id;if(!by[k]){by[k]=[];order.push(r.site);}by[k].push(r);});
+  order.sort(function(a,b){return a.idx-b.idx;});
+  order.forEach(function(S){
+    var due=by[S.id];look(S);
+    var bad=due.filter(function(r){return isFail(r.dev.st);}),ok=due.filter(function(r){return !isFail(r.dev.st);});
+    if(ok.length){
+      ok.forEach(function(r){r.state='cleared';r.dev.run=null;W.st.cleared++;S.cleared++;});
+      log('CLEARED',S,ok.length===1?ok[0].dev.name+' came back by itself within '+dur(ok[0].grace)+'. No ticket.':ok.length+' devices came back by themselves within '+dur(ok[0].grace)+'. No ticket.');
+    }
+    if(bad.length){
+      var all=S.devs.length>1&&S.devs.every(function(d){return isFail(d.st);});
+      if(all)siteDraft(S,bad);else bad.forEach(deviceDraft);
+    }
+  });
+  W.waiting=W.waiting.filter(function(r){return r.state==='waiting'||r.state==='unseen';});
+}
+function noticeUnseen(only){
+  W.waiting.forEach(function(r){
+    if(r.state!=='unseen'||(only&&r.site!==only))return;
+    var d=r.dev;
+    if(isFail(d.st)){r.state='waiting';r.seen=W.now;look(r.site);log('SEEN',r.site,d.name+' is '+WORD[d.st]+'. Noticed '+dur(W.now-r.began)+' after it went down. Waiting '+r.grace+' min before anything is raised.');}
+    else{r.state='missed';d.run=null;W.st.missed++;}
+  });
+  W.waiting=W.waiting.filter(function(r){return r.state==='waiting'||r.state==='unseen';});
+}
+function pickCode(kind){var a=CODES[kind];return a[rnd(0,a.length-1)];}
+function briefFor(devs,kind,seen){
+  var d0=devs[0],c=pickCode(kind),h=d0.hist13;
+  return {code:c[0],meaning:c[1],parts:c[2],history:(kind==='site'?'Same outage '+rnd(0,2)+' time'+(h===1?'':'s'):h+' fault'+(h===1?'':'s'))+' in the last 13 weeks',repeat:h>=3,
+    open:(function(){var ot=[];devs.forEach(function(x){if(x.openTicket&&ot.indexOf(x.openTicket)===-1)ot.push(x.openTicket);});return ot.length?ot.map(function(t){return t.id+' is already open on this '+(kind==='site'?'site':'asset');}).join('; ')+'. This draft widens it':'No open ticket and no planned work for this '+(kind==='site'?'site':'asset');})(),seen:seen};
+}
+function makeDraft(o){
+  var delay=rnd(4,12)*5,rej=null;
+  o.devs.forEach(function(d){if(d.rejectReason)rej=d.rejectReason;});
+  var dr={id:++W.did,site:o.site,devs:o.devs,band:o.band,title:o.title,kind:o.kind,seen:o.seen,began:(o.began!==undefined?o.began:o.seen),created:W.now,state:'waiting',approveAt:W.now+delay,rej:rej,brief:briefFor(o.devs,o.codeKind,o.seen),grace:o.grace,skipped:!!o.skipped,ticket:null};
+  W.drafts.push(dr);W.st.drafts++;o.site.drafts++;W.ser.d[cellNow()]++;if(!o.skipped)W.st.ttd.push(W.now-(o.began!==undefined?o.began:o.seen));
+  o.devs.forEach(function(d){d.openDraft=dr;});
+  if(o.kind==='site')o.site.openDraft=dr;
+  log('DRAFT',o.site,(o.kind==='slip'?o.title+'. Slipping for 2 h, not down, but losing output.':o.title+'. '+(o.skipped?'Re-checked early, the wait was skipped for the demo, and it is still down.':'Re-checked after '+dur(o.grace)+' and it is still down.'))+' Draft ready for a person. '+BANDS[o.band].name+', due in '+BANDS[o.band].h+' h.');
+  return dr;
+}
+function deviceDraft(r){
+  var d=r.dev;
+  if(d.openDraft||d.openTicket){r.state='merged';d.run=null;W.st.dupes++;return;}
+  r.state='drafted';d.run=null;
+  makeDraft({site:r.site,devs:[d],band:'B',title:d.name+' is '+WORD[r.st],kind:'device',seen:r.seen,began:r.began,codeKind:d.kind,grace:r.grace,skipped:r.force});
+}
+function siteDraft(S,bad){
+  if(S.openDraft||S.openTicket){bad.forEach(function(r){r.state='merged';r.dev.run=null;W.st.dupes++;});return;}
+  var seen=Math.min.apply(null,bad.map(function(r){return r.seen;}));
+  var allOff=S.devs.every(function(d){return d.st===OFFL;});
+  var skipped=bad.some(function(r){return r.force;});
+  W.waiting.forEach(function(r){if(r.site===S&&r.state==='waiting'){if(bad.indexOf(r)===-1)W.st.merged++;else if(bad.length>1&&r!==bad[0])W.st.merged++;r.state='merged';r.dev.run=null;}});
+  makeDraft({site:S,devs:S.devs.slice(),band:'A',title:allOff?'Nothing is answering at '+S.name:'Every device at '+S.name+' is down',kind:'site',seen:seen,began:Math.min.apply(null,bad.map(function(r){return r.began;})),codeKind:'site',grace:bad[0].grace,skipped:skipped});
+}
+function checkSlipping(only){
+  W.devs.forEach(function(d){
+    if(only&&d.site!==only)return;
+    if(d.partialSince!==null&&W.now-d.partialSince>=120&&!d.openDraft&&!d.openTicket&&!d.slipDone&&!inMaint(d.site)){
+      d.slipDone=true;look(d.site);
+      makeDraft({site:d.site,devs:[d],band:'C',title:d.name+' is running low',kind:'slip',seen:d.partialSince,codeKind:'slip',grace:120});
+    }
+  });
+}
+function active(dr){return dr.kind==='slip'?dr.devs.some(function(d){return d.st===PART;}):dr.devs.some(function(d){return isFail(d.st);});}
+function processDrafts(){
+  W.drafts.forEach(function(dr){
+    if(dr.state!=='waiting')return;
+    if(!active(dr)){dr.state='withdrawn';W.st.withdrawn++;dr.devs.forEach(function(d){if(d.openDraft===dr)d.openDraft=null;});if(dr.site.openDraft===dr)dr.site.openDraft=null;log('WITHDRAWN',dr.site,dr.title+' went back to normal before anyone approved it. The draft is withdrawn.');return;}
+    if(auto&&W.now>=dr.approveAt){if(dr.rej)reject(dr,dr.rej,'Reviewer');else approve(dr,'Reviewer');}
+  });
+}
+function approve(dr,who){
+  if(dr.state!=='waiting')return;
+  dr.state='approved';W.st.approved++;
+  var t={id:'T-'+(++W.tid),draft:dr,site:dr.site,devs:dr.devs,band:dr.band,title:dr.title,created:W.now,due:W.now+BANDS[dr.band].h*60,stage:'planning',assignAt:W.now+rnd(5,14)*5,startAt:null,fixedAt:null,overdue:false};
+  dr.ticket=t;W.tickets.push(t);dr.site.tickets++;
+  dr.devs.forEach(function(d){d.openDraft=null;d.openTicket=t;});
+  if(dr.site.openDraft===dr){dr.site.openDraft=null;dr.site.openTicket=t;}
+  log('APPROVED',dr.site,who+' approved. Ticket '+t.id+' created and handed to Ticket Planning with the history and the parts to bring.');
+}
+function reject(dr,why,who){
+  if(dr.state!=='waiting')return;
+  dr.state='rejected';dr.why=why;W.st.rejected++;
+  dr.devs.forEach(function(d){d.openDraft=null;d.rejected=true;});
+  if(dr.site.openDraft===dr)dr.site.openDraft=null;
+  log('REJECTED',dr.site,who+' rejected the draft. '+why+' The operator will not draft the same fault again until it recovers.');
+}
+function approveGroup(b){
+  var g=W.drafts.filter(function(d){return d.state==='waiting'&&d.band===b;});
+  g.forEach(function(d){approve(d,'You (batch)');});
+  return g.length;
+}
+function processTickets(){
+  W.tickets.forEach(function(t){
+    if(t.stage==='fixed')return;
+    if(!t.overdue&&W.now>t.due){t.overdue=true;W.st.overdue++;log('OVERDUE',t.site,t.id+' is past its due time ('+BANDS[t.band].name+', '+BANDS[t.band].h+' h). '+t.title+'.');}
+    if(t.stage==='planning'&&W.now>=t.assignAt){t.stage='assigned';t.startAt=W.now+rnd(4,10)*5;log('ASSIGNED',t.site,t.id+': Ticket Planning scheduled a technician. The briefing and the parts list went with it.');}
+    else if(t.stage==='assigned'&&W.now>=t.startAt){t.stage='progress';log('ONSITE',t.site,t.id+': a technician is working on it.');}
+    var healthy=t.draft.kind==='slip'?t.devs.every(function(d){return d.st!==PART&&!isFail(d.st);}):t.devs.every(function(d){return !isFail(d.st);});
+    if(healthy&&W.now>t.created){
+      t.stage='fixed';t.fixedAt=W.now;W.st.fixed++;W.st.ttf.push(W.now-t.created);W.ser.x[cellNow()]++;
+      t.devs.forEach(function(d){if(d.openTicket===t)d.openTicket=null;});
+      if(t.site.openTicket===t)t.site.openTicket=null;
+      log('FIXED',t.site,t.id+' closed. It was open for '+dur(W.now-t.created)+'.'+(t.overdue?' It had gone past its due time.':''));
+    }
+  });
+}
+function siteAttention(s){return s.devs.some(function(d){return d.st===PART||d.pEp.filter(function(t){return t>W.now-120;}).length>=3;});}
+function siteStatus(s){
+  if(inMaint(s))return {k:'maint',label:'Maintenance'};
+  if(s.devs.some(function(d){return isFail(d.st);}))return {k:'red',label:'Red'};
+  if(siteAttention(s))return {k:'attn',label:'Needs attention'};
+  return {k:'good',label:'Good'};
+}
+function siteSentence(s){
+  var f=s.devs.filter(function(d){return isFail(d.st);});
+  if(f.length&&f.length===s.devs.length&&s.devs.length>1)return f.every(function(d){return d.st===OFFL;})?'Nothing is answering at this site.':'Every device at this site is down.';
+  if(f.length)return f[0].name+' is '+WORD[f[0].st]+'.'+(f.length>1?' Plus '+(f.length-1)+' more.':'');
+  var p=s.devs.filter(function(d){return d.st===PART;})[0];
+  if(p)return p.name+' is slipping.';
+  if(siteAttention(s))return 'A device keeps dropping in and out.';
+  if(s.type==='Solar'&&s.devs.every(function(d){return d.st===NIGHT;}))return 'The sun is down. Everything is resting.';
+  return 'Everything is working.';
+}
+function onEnd(){
+  document.getElementById('banner').classList.add('show');
+  document.getElementById('bannerTxt').textContent='The operator read '+W.st.changes+' status changes and asked a person for '+W.st.drafts+' decisions.';
+}
+
+/* ---------- a run on demand ---------- */
+function goingOn(s){return s.devs.some(function(d){return d.st===PART||isFail(d.st)||d.run||d.openDraft||d.openTicket;});}
+function manualRun(scope,skip){
+  var all=scope==='all',one=all?null:site(scope);
+  var list=all?W.sites:[one];
+  noticeUnseen(one);W.lastRun=W.now;
+  var devsN=list.reduce(function(n,s){return n+s.devs.length;},0);
+  var KA={red:3,attn:2,maint:1,good:0};
+  var act=list.filter(goingOn).sort(function(a,b){var x=KA[siteStatus(b).k]-KA[siteStatus(a).k];return x||(a.name<b.name?-1:1);});
+  var lines=[];
+  lines.push('Read the status table: '+plural(list.length,'site')+', '+devsN+' devices.');
+  lines.push(act.length?plural(act.length,'site')+(act.length===1?' has':' have')+' something going on. The other '+(list.length-act.length)+' are fine and get no run.':'Nothing is going on. All '+list.length+' site'+(list.length===1?' is':'s are')+' fine, so there is no run.');
+  var skipped=0;
+  if(skip){W.waiting.forEach(function(r){if(r.state==='waiting'&&(all||r.site===one)){r.force=true;skipped++;}});if(skipped)lines.push('Skipping the wait on '+plural(skipped,'waiting fault')+'. For the demo only.');}
+  act.slice(0,5).forEach(function(s){
+    var wr=W.waiting.filter(function(r){return r.site===s&&r.state==='waiting';})[0],dr=W.drafts.filter(function(d){return d.site===s&&d.state==='waiting';})[0],tk=W.tickets.filter(function(t){return t.site===s&&t.stage!=='fixed';})[0];
+    var ph=wr&&!wr.force?'Inside its wait, '+dur(W.now-wr.seen)+' of '+wr.grace+' min.':wr?'Past its wait. Re-checking now.':dr?'A draft is waiting for a person.':tk?tk.id+' is '+stageLabel(tk)+'.':'Watching.';
+    lines.push(s.name+': '+siteSentence(s)+' '+ph);
+  });
+  if(act.length>5)lines.push('…and '+(act.length-5)+' more sites with something going on.');
+  var b={drafts:W.st.drafts,cleared:W.st.cleared};
+  checkRuns(one||null);checkSlipping(one||undefined);processDrafts();
+  var nd=W.st.drafts-b.drafts,nc=W.st.cleared-b.cleared;
+  var stillWaiting=W.waiting.filter(function(r){return r.state==='waiting'&&(all||r.site===one);}).length;
+  lines.push(nd||nc?('Re-checked what was due: '+plural(nd,'new draft')+' for a person, '+plural(nc,'fault')+' came back by themselves.'):'Nothing was due for a re-check.');
+  if(stillWaiting)lines.push(plural(stillWaiting,'fault')+' still inside the wait. They will be looked at when it ends.');
+  lines.push('Done.');
+  W.st.manual++;
+  log('RUN',one||null,'Run on '+(all?'all '+list.length+' sites':one.name)+': '+plural(act.length,'site')+' with something going on, '+plural(nd,'new draft')+'.');
+  queueRender();
+  return {lines:lines,tiles:[['Sites read',list.length],['Something going on',act.length],['New drafts',nd],['Came back',nc],['Still waiting',stillWaiting]]};
+}
+
+/* ---------- controls ---------- */
+function play(){if(timer||W.ended)return;timer=setInterval(stepSim,speedMs);setPlayUI();}
+function pause(){if(timer){clearInterval(timer);timer=null;}setPlayUI();}
+function setPlayUI(){var b=document.getElementById('bPlay');b.textContent=timer?'Pause day':(W&&W.ended?'Day over':'Play day');b.disabled=!!(W&&W.ended);document.getElementById('clkSub').textContent=W.ended?'Day 1 · finished':('Day 1 · '+(timer?'running':'paused'));}
+function setSpeed(k){speedMs={slow:360,normal:120,fast:35}[k];[].forEach.call(document.querySelectorAll('#speed button'),function(b){b.classList.toggle('on',b.dataset.s===k);});if(timer){clearInterval(timer);timer=setInterval(stepSim,speedMs);}}
+function syncScale(){[].forEach.call(document.querySelectorAll('[data-act=scale]'),function(b){b.classList.toggle('on',+b.dataset.n===NSITES);});}
+function restart(){pause();build();openBrief={};armed=null;document.getElementById('banner').classList.remove('show');buildMap();closeDrawer();closeModal();closeRun();closeSched();chatReset();syncScale();queueRender();play();}
+function setScale(n){NSITES=n;mapView=null;listLimit=100;restart();toast(n===12?'12 sites. The day starts again.':n+' sites. The day starts again. Open Scale to see what grows.');}
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('show');},3400);}
+function healthy(d){return d.base===ON&&!d.run&&!d.openDraft&&!d.openTicket&&!d.rejected&&!inMaint(d.site);}
+function tryIt(k){
+  var d,pool;
+  if(W.ended){toast('The day is over. Restart it to try faults.');return;}
+  if(k==='conn'){pool=W.devs.filter(function(x){return x.kind==='conn'&&healthy(x);});if(!pool.length){toast('Every charger already has something going on.');return;}d=pool[rnd(0,pool.length-1)];d.base=FAULT;toast(d.name+' at '+d.site.name+' is now faulty.');}
+  else if(k==='inv'){
+    if(W.now<360||W.now>=1080){toast('It is night. Solar devices rest at night, so a fault now would be ignored. Move the clock to daytime.');return;}
+    pool=W.devs.filter(function(x){return x.kind==='inv'&&healthy(x);});if(!pool.length){toast('Every inverter already has something going on.');return;}d=pool[rnd(0,pool.length-1)];d.base=FAULT;toast(d.name+' at '+d.site.name+' is now faulty, with the sun out.');}
+  else if(k==='site'){
+    pool=W.sites.filter(function(s){return s.devs.every(healthy);});if(!pool.length){toast('No site is quiet enough to take offline right now.');return;}var s=pool[rnd(0,pool.length-1)];s.devs.forEach(function(x){x.base=OFFL;});toast(s.name+' stopped answering.');}
+  else if(k==='heal'){W.devs.forEach(function(x){x.base=ON;});toast('Everything is back to working.');}
+  if(!timer)play();
+  queueRender();
+}
+
+/* ---------- chat ---------- */
+function waitingDrafts(){return W.drafts.filter(function(d){return d.state==='waiting';});}
+function topDraft(){return waitingDrafts().sort(function(a,b){return a.band<b.band?-1:a.band>b.band?1:a.created-b.created;})[0];}
+function overdueTickets(){return W.tickets.filter(function(t){return t.stage!=='fixed'&&W.now>t.due;});}
+function regionRows(){
+  var m={};W.sites.forEach(function(s){var r=m[s.region]||(m[s.region]={name:s.region,n:0,red:0,attn:0,wait:0});r.n++;var k=siteStatus(s).k;if(k==='red')r.red++;else if(k==='attn')r.attn++;});
+  waitingDrafts().forEach(function(d){m[d.site.region].wait++;});
+  return Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return b.red-a.red||b.attn-a.attn||b.wait-a.wait;});
+}
+function worstSites(n){
+  return W.sites.filter(function(s){return siteStatus(s).k==='red';}).map(function(s){
+    var ds=s.devs.filter(function(d){return isFail(d.st)&&d.downSince!==null;}).map(function(d){return d.downSince;});
+    return {s:s,since:ds.length?Math.min.apply(null,ds):W.now};
+  }).sort(function(a,b){return a.since-b.since;}).slice(0,n);
+}
+function findSite(s){
+  var S=W.sites.filter(function(x){return s.indexOf(x.name.toLowerCase())>-1;})[0];
+  if(!S)S=W.sites.filter(function(x){return x.idx<12&&s.indexOf(x.name.split(' ')[0].toLowerCase())>-1;})[0];
+  return S;
+}
+function respond(q){
+  var s=q.toLowerCase(),o={lines:[],acts:[],follow:[]},w=waitingDrafts();
+  var S=findSite(s);
+  if(S){
+    var ds=W.drafts.filter(function(d){return d.site===S;}),dr=ds[ds.length-1],st=siteStatus(S);
+    o.lines.push(S.name+' is '+st.label+'. '+siteSentence(S));
+    if(!dr){o.lines.push(S.fSeen?('It saw '+plural(S.fSeen,'fault')+' here. '+S.cleared+' came back by themselves, so there is no draft.'):'No faults seen here today, so no draft.');o.follow=['What needs my attention?'];return o;}
+    o.lines.push('Why it was drafted: '+dr.title+'. '+didText(dr)+' Draft at '+hhmm(dr.created)+'.');
+    o.lines.push('Code: '+dr.brief.code+'. '+dr.brief.meaning);
+    o.lines.push('History: '+dr.brief.history+(dr.brief.repeat?'. A repeat fault, so send the part, not just a look.':'.'));
+    o.lines.push('Parts to bring: '+dr.brief.parts.join(', ')+'.');
+    o.lines.push(dr.state==='waiting'?'It is waiting for a person.':dr.state==='approved'?('Approved. '+dr.ticket.id+' is '+stageLabel(dr.ticket)+'.'):dr.state==='rejected'?('Rejected. '+dr.why):'Withdrawn: it recovered first.');
+    if(dr.state==='waiting')o.acts.push({label:'Approve this draft',fn:function(){approve(dr,'You');return ['Approved. '+(dr.ticket?dr.ticket.id:'The ticket')+' went to Ticket Planning.'];}});
+    o.follow=['Run the agent now','Which sites are red?'];return o;
+  }
+  if(/schedul|how often|when does it run|when will it run/.test(s)){
+    var so=schedOpt(SCHED.k);
+    o.lines.push('Right now it runs: '+so.label.toLowerCase()+'.');o.lines.push(so.hint);
+    o.acts.push({label:'Change the schedule',fn:function(){openSched();return [];}});
+    o.follow=['Run the agent now','What needs my attention?'];return o;
+  }
+  if(/\brun\b|sweep|check now/.test(s)){
+    o.lines.push('I can run on every site or on one. A site that stays fine gets no run.');
+    o.acts.push({label:'Open the run',fn:function(){openRun('all');return [];}});
+    o.follow=['What needs my attention?'];return o;
+  }
+  if(/approve/.test(s)){
+    if(/routine/.test(s)){var gc=w.filter(function(d){return d.band==='C';}).length;
+      if(!gc){o.lines.push('No Routine drafts are waiting.');return o;}
+      o.lines.push(plural(gc,'Routine draft')+' waiting. Each becomes a ticket for Ticket Planning.');
+      o.acts.push({label:'Approve all '+gc,fn:function(){var n=approveGroup('C');return ['Approved '+n+'. The tickets are with Ticket Planning.'];}});}
+    else{var td=topDraft();
+      if(!td){o.lines.push('Nothing is waiting for approval.');return o;}
+      o.lines.push('The most urgent draft: '+td.title+' at '+td.site.name+' ('+BANDS[td.band].name+'). Seen '+hhmm(td.seen)+', draft '+hhmm(td.created)+'.');
+      o.acts.push({label:'Approve it',fn:function(){approve(td,'You');return ['Approved. '+(td.ticket?td.ticket.id:'The ticket')+' is with Ticket Planning.'];}});}
+    o.follow=['What needs my attention?','Which tickets are overdue?'];return o;
+  }
+  if(/overdue|late|past due/.test(s)){
+    var od=overdueTickets();
+    if(!od.length)o.lines.push('No ticket is past its due time.');
+    else{o.lines.push(plural(od.length,'ticket')+(od.length===1?' is':' are')+' past due:');od.slice(0,5).forEach(function(t){o.lines.push('• '+t.id+' '+t.title+' at '+t.site.name+', '+dur(W.now-t.due)+' past due ('+stageLabel(t)+').');});if(od.length>5)o.lines.push('…and '+(od.length-5)+' more.');}
+    o.follow=['What needs my attention?'];return o;
+  }
+  if(/region|area|where/.test(s)){
+    var rr=regionRows();o.lines.push('By region, worst first:');
+    rr.slice(0,4).forEach(function(r){o.lines.push('• '+r.name+': '+r.red+' red, '+r.attn+' need attention, '+r.wait+' drafts waiting ('+plural(r.n,'site')+').');});
+    o.follow=['Show the 5 worst sites'];return o;
+  }
+  if(/worst|top \d|longest|biggest/.test(s)){
+    var ws=worstSites(5);
+    if(!ws.length)o.lines.push('No site is red right now.');
+    else{o.lines.push('The 5 sites that have been red the longest:');ws.forEach(function(r){o.lines.push('• '+r.s.name+' ('+r.s.region+'), red for '+dur(W.now-r.since)+'. '+siteSentence(r.s));});}
+    o.follow=['Which region has the most faults?'];return o;
+  }
+  if(/cause|group|code/.test(s)){
+    var g={};w.forEach(function(d){g[d.brief.code]=(g[d.brief.code]||0)+1;});var ks=Object.keys(g).sort(function(a,b){return g[b]-g[a];});
+    if(!ks.length)o.lines.push('No drafts are waiting.');
+    else{o.lines.push('Waiting drafts grouped by fault code:');ks.forEach(function(k){o.lines.push('• '+k+': '+g[k]);});o.lines.push('The same cause often means the same part, so one technician run can clear a group.');}
+    o.follow=['Approve the most important draft'];return o;
+  }
+  if(/can i ask|help|what can/.test(s)){
+    o.lines=['You can ask me about:','• What needs you: drafts, overdue tickets, flagged sites','• Any site by name: why it was drafted, what it did','• Where the faults are: red sites, regions, the worst five','• What I left alone: waited out, skipped, duplicates','• Actions: run the agent, approve the top draft, approve all Routine'];
+    o.follow=['What needs my attention?','Run the agent now'];return o;
+  }
+  if(/attention|need|waiting/.test(s)){
+    if(w.length){o.lines.push(plural(w.length,'draft')+' waiting for a person:');w.slice(0,5).forEach(function(d){o.lines.push('• '+d.title+' at '+d.site.name+' ('+BANDS[d.band].name+'), waiting '+dur(W.now-d.created)+'.');});if(w.length>5)o.lines.push('…and '+(w.length-5)+' more.');}
+    var od2=overdueTickets();if(od2.length)o.lines.push(plural(od2.length,'ticket')+(od2.length===1?' is':' are')+' past due.');
+    var fl=W.sites.filter(function(x){return siteStatus(x).k==='attn';});
+    if(fl.length)o.lines.push('Needs attention, no ticket: '+fl.slice(0,6).map(function(x){return x.name;}).join(', ')+(fl.length>6?' and '+(fl.length-6)+' more':'')+'.');
+    if(!o.lines.length)o.lines.push('Nothing needs you right now.');
+    var t2=topDraft();if(t2)o.follow=['Why was '+t2.site.name+' drafted?','Approve the most important draft'];return o;
+  }
+  if(/\bred\b|down|fault/.test(s)){
+    var rd=W.sites.filter(function(x){return siteStatus(x).k==='red';});
+    if(!rd.length){o.lines.push('No site is red right now.');return o;}
+    o.lines.push(plural(rd.length,'site')+(rd.length===1?' is':' are')+' red:');rd.slice(0,6).forEach(function(x){o.lines.push('• '+x.name+'. '+siteSentence(x));});if(rd.length>6)o.lines.push('…and '+(rd.length-6)+' more.');
+    o.follow=['Show the 5 worst sites','Which region has the most faults?'];return o;
+  }
+  if(/wait|skip|ignore|noise|filter/.test(s)){
+    o.lines.push('Waited out: '+plural(W.st.cleared,'fault')+' came back by themselves, so there is no ticket for them.');
+    o.lines.push('Skipped: '+W.st.skipMaint+' in planned maintenance, '+W.st.nightIgnored+' evening solar shutdowns that are not faults.');
+    o.lines.push('Not doubled: '+(W.st.dupes+W.st.merged)+' duplicate drafts prevented. One site ticket instead of one per device.');
+    if(W.st.flagged)o.lines.push('Flagged without a ticket: '+plural(W.st.flagged,'flapping device')+'.');
+    o.follow=['Summarize the day'];return o;
+  }
+  if(/ticket/.test(s)){
+    var op=W.tickets.filter(function(t){return t.stage!=='fixed';});
+    o.lines.push(plural(op.length,'ticket')+' open: '+op.filter(function(t){return t.stage==='planning';}).length+' with Ticket Planning, '+op.filter(function(t){return t.stage==='assigned'||t.stage==='progress';}).length+' with a technician. '+W.st.fixed+' fixed.');
+    o.follow=['Which tickets are overdue?'];return o;
+  }
+  if(/summar|day|result|so far/.test(s)){
+    o.lines.push('It is '+hhmm(W.now)+'. The operator has read '+W.st.changes+' status changes and seen '+W.st.faults+' faults.');
+    o.lines.push(W.st.cleared+' cleared on their own. '+W.st.drafts+' became drafts, '+W.st.approved+' approved, '+W.st.rejected+' rejected.');
+    o.lines.push(W.st.fixed+' ticket'+(W.st.fixed===1?'':'s')+' fixed so far'+(median(W.st.ttd)!==null?'. Median time from fault to draft: '+dur(median(W.st.ttd))+', and that wait is on purpose.':'.'));
+    o.follow=['What did you wait out or skip?'];return o;
+  }
+  o.lines.push('I did not catch that. Try a site name, or pick one of the suggestions below.');
+  o.follow=['What can I ask?'];return o;
+}
+function suggestions(){
+  var out=[],add=function(q){if(q&&out.indexOf(q)===-1&&out.length<6)out.push(q);};
+  lastFollow.slice(0,3).forEach(add);
+  var w=waitingDrafts(),top=topDraft();
+  if(w.length){add('What needs my attention?');add('Why was '+top.site.name+' drafted?');add('Approve the most important draft');}
+  add('Run the agent now');add('How often does it run?');
+  if(W.sites.some(function(s){return siteStatus(s).k==='red';}))add('Which sites are red?');
+  if(overdueTickets().length)add('Which tickets are overdue?');
+  if(W.sites.length>40){add('Which region has the most faults?');add('Show the 5 worst sites');add('Group the drafts by cause');}
+  add('What did you wait out or skip?');add('Summarize the day');add('What can I ask?');
+  return out;
+}
+function renderSugg(force){
+  var l=suggestions(),sig=l.join('|');if(!force&&sig===sugSig)return;sugSig=sig;
+  document.getElementById('sugg').innerHTML='<div class="lbl">You could ask</div>'+l.map(function(q){return '<button type="button" data-act="sugg" data-q="'+esc(q)+'">'+esc(q)+'</button>';}).join('');
+}
+function addMsg(kind,lines,actList){
+  var box=document.getElementById('msgs'),m=document.createElement('div');m.className='m '+(kind==='u'?'u':'b');
+  var av=kind==='u'?'':'<div class="av"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8aa9e8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6.4-6.4"/></svg></div>';
+  var body=lines.map(function(l,i){return '<p style="animation-delay:'+(i*110)+'ms">'+esc(l)+'</p>';}).join('');
+  var ab='';if(actList&&actList.length){ab='<div class="acts">'+actList.map(function(a){acts.push(a);return '<button class="btn sm ok" data-act="cact" data-i="'+(acts.length-1)+'">'+esc(a.label)+'</button>';}).join('')+'<button class="btn sm" data-act="cnot">Not now</button></div>';}
+  m.innerHTML=av+'<div class="bd">'+body+ab+'</div>';box.appendChild(m);box.scrollTop=box.scrollHeight;return m;
+}
+function chatReset(){
+  document.getElementById('msgs').innerHTML='';acts=[];lastFollow=[];
+  addMsg('b',['Hi, I am '+NAME+'. I watch every site and draft a ticket when a fault is real.','Pick a question below, or ask in your own words.']);
+  renderSugg(true);
+}
+function chatAsk(q){
+  q=String(q).trim();if(!q)return;
+  if(!chatOpen)toggleChat(true);
+  addMsg('u',[q]);
+  var box=document.getElementById('msgs'),ty=document.createElement('div');ty.className='m b';ty.innerHTML='<div class="av"></div><div class="bd"><div class="typing"><i></i><i></i><i></i></div></div>';box.appendChild(ty);box.scrollTop=box.scrollHeight;
+  setTimeout(function(){ty.remove();var r=respond(q);lastFollow=r.follow||[];addMsg('b',r.lines,r.acts);renderSugg(true);},420);
+}
+function toggleChat(force){
+  chatOpen=typeof force==='boolean'?force:!chatOpen;
+  document.getElementById('chat').classList.toggle('open',chatOpen);
+  document.getElementById('fab').style.display=chatOpen?'none':'flex';
+  if(chatOpen){renderSugg(true);setTimeout(function(){document.getElementById('chatq').focus();},60);}
+}
+
+/* ---------- run window ---------- */
+function pickSite(id){
+  var s=site(id);if(!s)return;
+  pickedSite=id;document.getElementById('rsiteq').value=s.name;
+  document.getElementById('plist').classList.remove('show');
+  var r=document.querySelector('input[name=rscope][value=one]');if(r)r.checked=true;
+}
+function renderPicks(){
+  var q=document.getElementById('rsiteq').value.trim().toLowerCase(),el=document.getElementById('plist');
+  var list=W.sites.filter(function(s){return !q||s.name.toLowerCase().indexOf(q)>-1;});
+  var rows=list.slice(0,8).map(function(s){var st=siteStatus(s);return '<button type="button" data-act="pickSite" data-id="'+s.id+'"><span>'+esc(s.name)+'</span><small>'+esc(s.region)+' · '+st.label+'</small></button>';}).join('');
+  if(list.length>8)rows+='<div class="more">'+(list.length-8)+' more. Keep typing to narrow it down.</div>';
+  if(!list.length)rows='<div class="more">No site with that name.</div>';
+  el.innerHTML=rows;el.classList.add('show');
+}
+function openRun(scope){
+  var m=document.getElementById('runm'),one=scope&&scope!=='all'&&site(scope);
+  pickedSite=one?scope:null;
+  m.innerHTML='<div class="mh"><h2>Run the agent</h2>'+xbtn('closeRun')+'</div>'+
+   '<p class="sub">A run reads the status table and looks only at sites where something is going on. A site that stays fine gets no run.</p>'+
+   '<div class="opts"><label><input type="radio" name="rscope" value="all"'+(one?'':' checked')+'> All '+W.sites.length+' sites</label>'+
+   '<div class="pickrow"><label><input type="radio" name="rscope" value="one"'+(one?' checked':'')+'> One site</label><div class="pick"><input id="rsiteq" type="search" placeholder="Type a site name" autocomplete="off" aria-label="Find a site" value="'+(one?esc(site(scope).name):'')+'"><div class="plist" id="plist"></div></div></div>'+
+   '<label><input type="checkbox" id="rskip"> Skip the wait this time. Demo only, so a fresh fault is re-checked now.</label></div>'+
+   '<div class="brow"><button class="btn run" id="runGo" data-act="doRun">Run now</button></div><div class="runlog" id="runlog" aria-live="polite"></div><div class="runres" id="runres"></div>';
+  m.classList.add('show');document.getElementById('scrim').classList.add('show');
+}
+function closeRun(){document.getElementById('runm').classList.remove('show');scrimOff();}
+function openSched(){
+  var m=document.getElementById('schedm');
+  m.innerHTML='<div class="mh"><h2>Schedule runs</h2>'+xbtn('closeSched')+'</div>'+
+   '<p class="sub">Choose when the agent looks at your sites. A site that stays fine is never run, whatever you choose.</p>'+
+   '<div class="sopts">'+SCHED_OPTS.map(function(o){return '<label class="sopt'+(o.k===SCHED.k?' on':'')+'"><input type="radio" name="smode" value="'+o.k+'"'+(o.k===SCHED.k?' checked':'')+'><span><b>'+o.label+'</b><small>'+o.hint+'</small></span></label>';}).join('')+'</div>'+
+   '<div class="brow"><button class="btn run" data-act="saveSched">Save schedule</button></div>';
+  m.classList.add('show');document.getElementById('scrim').classList.add('show');
+}
+function closeSched(){document.getElementById('schedm').classList.remove('show');scrimOff();}
+function saveSched(){
+  var r=document.querySelector('input[name=smode]:checked');if(!r)return;
+  var o=schedOpt(r.value);SCHED={k:o.k,n:o.n};
+  log('RUN',null,'Schedule set to: '+o.label+'.');
+  closeSched();toast('Schedule saved: '+o.label+'.');queueRender();
+}
+function doRun(){
+  var rad=document.querySelector('input[name=rscope]:checked'),scope='all';
+  var skip=document.getElementById('rskip').checked,go=document.getElementById('runGo'),logEl=document.getElementById('runlog'),res=document.getElementById('runres');
+  if(rad&&rad.value==='one'){
+    if(!pickedSite){var q=document.getElementById('rsiteq').value.trim().toLowerCase(),hit=W.sites.filter(function(x){return x.name.toLowerCase()===q;})[0];if(hit)pickedSite=hit.id;}
+    if(!pickedSite){logEl.innerHTML='<p>Pick a site from the list first.</p>';res.innerHTML='';renderPicks();return;}
+    scope=pickedSite;
+  }
+  go.disabled=true;logEl.innerHTML='';res.innerHTML='';
+  var cb=document.getElementById('runCancel');if(cb)cb.textContent='Cancel';
+  var r=manualRun(scope,skip);
+  r.lines.forEach(function(ln,i){setTimeout(function(){var p=document.createElement('p');p.textContent=ln;logEl.appendChild(p);},i*230);});
+  setTimeout(function(){res.innerHTML=r.tiles.map(function(t){return '<div class="card kpi"><div class="l">'+t[0]+'</div><div class="n">'+t[1]+'</div></div>';}).join('');go.disabled=false;go.textContent='Run again';if(cb)cb.textContent='Done';},r.lines.length*230+120);
+}
+
+/* ---------- render ---------- */
+function stageLabel(t){return {planning:'with Ticket Planning',assigned:'scheduled with a technician',progress:'being worked on',fixed:'fixed'}[t.stage];}
+function didText(dr){
+  if(dr.kind==='slip')return 'Slipping since '+hhmm(dr.seen)+'. Watched for 2 h and still low at '+hhmm(dr.created)+'.';
+  if(dr.skipped)return 'Seen at '+hhmm(dr.seen)+'. The wait was skipped for the demo. Re-checked once at '+hhmm(dr.created)+', still down.';
+  return (dr.began<dr.seen?'Went down at '+hhmm(dr.began)+', noticed at '+hhmm(dr.seen)+', waited ':'Seen at '+hhmm(dr.seen)+', waited ')+dur(dr.grace)+', re-checked once, still down.';
+}
+function queueRender(){if(renderQueued)return;renderQueued=true;var go=function(){if(!renderQueued)return;renderQueued=false;render();};requestAnimationFrame(go);setTimeout(go,150);}
+var RG=['North West','North','North East','South West','South','South East'],ORD={red:0,attn:1,maint:2,good:3};
+function buildMap(){
+  var box=document.getElementById('regions');
+  box.innerHTML='';pinEls={};regEls={};devEls={};
+  var n0=W.sites.length;box.classList.toggle('big',n0>40);box.classList.toggle('dm',n0>40&&n0<=150);box.classList.toggle('ds',n0>800);
+  RG.forEach(function(r){
+    var p=document.createElement('div');p.className='rg';
+    p.innerHTML='<div class="rh"><b>'+r+'</b><span class="rc"></span></div><div class="rb"><div class="none" hidden>Nothing needs a look here.</div></div>';
+    box.appendChild(p);regEls[r]={head:p.querySelector('.rc'),body:p.querySelector('.rb'),none:p.querySelector('.none'),n:0,sig:''};
+  });
+  W.sites.forEach(function(s){
+    var b=document.createElement('button');b.className='sd s-good';b.dataset.act='site';b.dataset.id=s.id;
+    b.innerHTML='<span class="astr">'+s.devs.map(function(){return '<i class="ast c0"></i>';}).join('')+'</span><span class="lab"><em>'+(s.type==='EV'?'EV':'PV')+'</em>'+esc(s.name)+'</span>';
+    devEls[s.id]=[].slice.call(b.querySelectorAll('i.ast'));
+    regEls[s.region].body.appendChild(b);regEls[s.region].n++;pinEls[s.id]=b;
+  });
+  var hb=document.getElementById('mapbox'),lk=document.getElementById('links');
+  [].forEach.call(hb.querySelectorAll('.pin'),function(p){p.remove();});
+  lk.innerHTML='';hubEls={};linkEls={};hb.classList.toggle('big',n0>40);
+  var f1=document.createDocumentFragment(),f2=document.createDocumentFragment();
+  W.sites.forEach(function(s){
+    var l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',50);l.setAttribute('y1',50);l.setAttribute('x2',s.x);l.setAttribute('y2',s.y);l.setAttribute('class','link');f2.appendChild(l);linkEls[s.id]=l;
+    var b=document.createElement('button');b.className='pin s-good';b.dataset.act='site';b.dataset.id=s.id;b.style.left=s.x+'%';b.style.top=s.y+'%';
+    b.innerHTML='<span class="dot"></span><span class="lab"><em>'+(s.type==='EV'?'EV':'PV')+'</em>'+esc(s.name)+'</span>';
+    f1.appendChild(b);hubEls[s.id]=b;
+  });
+  lk.appendChild(f2);hb.appendChild(f1);
+}
+function render(){
+  document.getElementById('clk').textContent=hhmm(Math.min(W.now,DAY-STEP));
+  document.getElementById('prog').style.width=(W.now/DAY*100)+'%';
+  setPlayUI();renderSched();
+  renderKPIs();renderMap();renderQueue();
+  var n=waitingDrafts().length,fn=document.getElementById('fabN');fn.textContent=n;fn.classList.toggle('show',n>0);
+  if(view==='monitor'){renderFeed();renderChart();}
+  if(view==='tickets')renderTickets();
+  if(view==='results')renderResults();
+  if(view==='scale')renderScale();
+  if(drawerSite)renderDrawer();
+  if(chatOpen)renderSugg(false);
+}
+function renderSched(){
+  var o=schedOpt(SCHED.k),t,lc=o.label.charAt(0).toLowerCase()+o.label.slice(1);
+  if(SCHED.k==='live')t='Runs <b>'+lc+'</b> · looks at a site the moment it changes';
+  else if(SCHED.k==='manual')t='Runs <b>only when you press Run agent</b>'+(W.lastRun!==null?' · last run '+dur(W.now-W.lastRun)+' ago':'');
+  else{var n=nextRunIn(W.now);t='Runs <b>'+lc+'</b> · '+(W.ended?'day finished':n===null?'no more runs today':'next run in '+dur(n));}
+  var el=document.getElementById('schedTxt');if(el.innerHTML!==t)el.innerHTML=t;
+}
+function renderKPIs(){
+  var c={good:0,attn:0,red:0,maint:0};W.sites.forEach(function(s){c[siteStatus(s).k]++;});
+  var waiting=waitingDrafts(),open=W.tickets.filter(function(t){return t.stage!=='fixed';});
+  var od=open.filter(function(t){return W.now>t.due;}),tech=open.filter(function(t){return t.stage==='assigned'||t.stage==='progress';});
+  var oldest=waiting.length?Math.max.apply(null,waiting.map(function(d){return W.now-d.created;})):0;
+  var md=median(W.st.ttd),n=W.sites.length;
+  document.getElementById('kpis').innerHTML=
+   '<div class="card kpi fleet"><div class="l">Fleet health</div><div class="row"><div class="n">'+n+'</div><span>sites, one operator</span></div>'+
+   '<div class="stack"><i style="width:'+c.good/n*100+'%;background:var(--good)"></i><i style="width:'+c.attn/n*100+'%;background:var(--warn)"></i><i style="width:'+c.red/n*100+'%;background:var(--crit)"></i><i style="width:'+c.maint/n*100+'%;background:var(--grey)"></i></div>'+
+   '<div class="leg"><span><b>'+c.good+'</b> good</span><span><b>'+c.attn+'</b> attention</span><span><b>'+c.red+'</b> red</span><span><b>'+c.maint+'</b> maintenance</span></div></div>'+
+   '<div class="card kpi"><div class="l">Waiting for you</div><div class="n">'+waiting.length+'</div><div class="s">'+(waiting.length?'oldest '+dur(oldest):'nothing to approve')+'</div></div>'+
+   '<div class="card kpi"><div class="l">Open tickets</div><div class="n">'+open.length+'</div><div class="s">'+tech.length+' with a technician</div></div>'+
+   '<div class="card kpi'+(od.length?' hot':'')+'"><div class="l">Past due</div><div class="n">'+od.length+'</div><div class="s">'+(od.length?'Needs a push':'all within time')+'</div></div>'+
+   '<div class="card kpi"><div class="l">Waited out</div><div class="n">'+W.st.cleared+'</div><div class="s">came back, no ticket</div></div>'+
+   '<div class="card kpi"><div class="l">Fault to draft</div><div class="n">'+(md===null?'–':dur(md))+'</div><div class="s">median, the wait is on purpose</div></div>';
+  var b=document.getElementById('bdgQ');b.textContent=waiting.length;b.classList.toggle('show',waiting.length>0);
+  document.getElementById('mapSub').textContent=c.red+' red · '+c.attn+' needs attention';
+}
+function mapMode(){return mapView||'reg';}
+function renderHub(){
+  var prob=mapFilter==='prob';
+  W.sites.forEach(function(s){
+    var st=siteStatus(s),p=hubEls[s.id];if(!p)return;
+    var cls='pin s-'+st.k;if(p.className!==cls)p.className=cls;
+    var isP=st.k==='red'||st.k==='attn',hide=prob&&!isP;if(p.hidden!==hide)p.hidden=hide;
+    var lc='link'+(st.k==='red'&&!hide?' l-red':'');var l=linkEls[s.id];if(l.getAttribute('class')!==lc)l.setAttribute('class',lc);
+  });
+}
+function siteWork(s){
+  var td=s.devs.filter(function(d){return d.openTicket;})[0],t=s.openTicket||(td&&td.openTicket);
+  if(t)return t.id+' · '+stageLabel(t);
+  var dd=s.devs.filter(function(d){return d.openDraft;})[0];
+  if(s.openDraft||dd)return 'Draft waiting for a person';
+  if(s.devs.some(function(d){return d.rejected;}))return 'Draft rejected';
+  var w=s.devs.filter(function(d){return d.run&&d.run.state==='waiting';})[0];
+  if(w)return 'Waiting, then one re-check';
+  var u=s.devs.filter(function(d){return d.run&&d.run.state==='unseen';})[0];
+  if(u)return 'Not looked at yet';
+  return '';
+}
+function renderList(){
+  var sl=document.getElementById('sitelist'),prob=mapFilter==='prob';
+  var rows=W.sites.map(function(s){return {s:s,st:siteStatus(s)};});
+  if(prob)rows=rows.filter(function(r){return r.st.k==='red'||r.st.k==='attn';});
+  rows.sort(function(a,b){var x=ORD[a.st.k]-ORD[b.st.k];return x||(a.s.name<b.s.name?-1:1);});
+  var total=rows.length,shown=rows.slice(0,listLimit);
+  var h='<div class="sl-h"><span>Site</span><span>Status</span><span>Assets</span><span>Open work</span></div>';
+  if(!total)h+='<div class="none" style="padding:14px">Nothing needs a look.</div>';
+  shown.forEach(function(r){
+    var s=r.s,st=r.st,mt=st.k==='maint';
+    h+='<button class="sl-r" data-act="site" data-id="'+s.id+'"><span class="sl-n"><b>'+esc(s.name)+'</b><small>'+(s.type==='EV'?'EV charging':'Solar')+' · '+esc(s.region)+'</small></span><span><span class="chip s-'+st.k+'">'+st.label+'</span></span><span class="astr">'+s.devs.map(function(d){return '<i class="ast '+(mt?'cm':'c'+d.st)+'"></i>';}).join('')+'</span><span class="sl-w">'+esc(siteWork(s)||'Nothing open')+'</span></button>';
+  });
+  if(total>shown.length)h+='<div class="sl-m"><button class="btn sm" data-act="more">Show '+Math.min(100,total-shown.length)+' more · '+(total-shown.length)+' left</button></div>';
+  if(h!==listHTML){var y=sl.scrollTop;sl.innerHTML=h;sl.scrollTop=y;listHTML=h;}
+}
+function renderMap(){
+  var mode=mapMode(),hubOn=mode==='hub',listOn=mode==='list',rg=document.getElementById('regions'),mb=document.getElementById('mapbox'),sl=document.getElementById('sitelist');
+  var hr=hubOn||listOn;if(rg.hidden!==hr)rg.hidden=hr;if(mb.hidden!==!hubOn)mb.hidden=!hubOn;if(sl.hidden!==!listOn)sl.hidden=!listOn;
+  [].forEach.call(document.querySelectorAll('#viewSeg button'),function(b){b.classList.toggle('on',b.dataset.v===mode);});
+  if(hubOn){renderHub();return;}
+  if(listOn){renderList();return;}
+  var cnt={},vis={},prob=mapFilter==='prob',shown=0;RG.forEach(function(r){cnt[r]={red:0,attn:0};vis[r]=0;});
+  W.sites.forEach(function(s){
+    var st=siteStatus(s),p=pinEls[s.id];if(!p)return;
+    var cls='sd s-'+st.k;if(p.className!==cls)p.className=cls;
+    var de=devEls[s.id],mt=st.k==='maint';
+    for(var j=0;j<de.length;j++){var dc=mt?'ast cm':'ast c'+s.devs[j].st;if(de[j].className!==dc)de[j].className=dc;}
+    var o=String(ORD[st.k]);if(p.style.order!==o)p.style.order=o;
+    var isP=st.k==='red'||st.k==='attn';
+    if(st.k==='red')cnt[s.region].red++;else if(isP)cnt[s.region].attn++;
+    var hide=prob&&!isP;if(p.hidden!==hide)p.hidden=hide;
+    if(!hide){vis[s.region]++;shown++;}
+  });
+  var box=document.getElementById('regions'),big=shown>40;
+  box.classList.toggle('big',big);box.classList.toggle('dm',big&&shown<=150);box.classList.toggle('ds',big&&shown>800);
+  RG.forEach(function(r){
+    var c=cnt[r],e=regEls[r],sig=c.red+'/'+c.attn;
+    if(e.sig!==sig){e.sig=sig;e.head.innerHTML=(c.red?'<span class="r">'+c.red+' red</span>':'')+(c.attn?'<span class="a">'+c.attn+' attention</span>':'')+(!c.red&&!c.attn?'<span>all good</span>':'')+'<span>'+e.n+' sites</span>';}
+    var nh=!(prob&&vis[r]===0);if(e.none.hidden!==nh)e.none.hidden=nh;
+  });
+}
+function briefHTML(dr){
+  var b=dr.brief;
+  return '<div class="brief"><div><b>What it did.</b> '+didText(dr)+'</div>'+
+   '<div><b>Fault code.</b> '+esc(b.code)+'. '+esc(b.meaning)+'</div>'+
+   '<div><b>History.</b> '+esc(b.history)+(b.repeat?'. A repeat fault, so send the part, not just a look.':'.')+'</div>'+
+   '<div><b>Open work.</b> '+esc(b.open)+'.</div>'+
+   '<div><b>Bring.</b> '+b.parts.map(esc).join(', ')+'.</div></div>';
+}
+function draftCard(d){
+  var bd=BANDS[d.band];
+  return '<div class="q"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center">'+bandChip(d.band,bd.name+' · '+bd.h+' h')+'<span class="m">waiting '+dur(W.now-d.created)+'</span></div>'+
+    '<div class="t">'+esc(d.title)+'</div><div class="m">'+esc(d.site.name)+' · seen '+hhmm(d.seen)+' · draft '+hhmm(d.created)+'</div>'+
+    '<div class="a"><button class="btn sm ok" data-act="approve" data-id="'+d.id+'">Approve</button><button class="btn sm no" data-act="reject" data-id="'+d.id+'">Reject</button><button class="btn sm" data-act="brief" data-id="'+d.id+'">'+(openBrief[d.id]?'Hide briefing':'Briefing')+'</button></div>'+
+    (openBrief[d.id]?briefHTML(d):'')+'</div>';
+}
+function renderQueue(){
+  var w=waitingDrafts();
+  document.getElementById('qSub').textContent=w.length?(auto?'reviewer approves soon':'you decide'):'';
+  var h='';
+  if(!w.length)h='<div class="empty">Nothing waiting.<br>Faults that clear on their own never reach this list.</div>';
+  else if(w.length<=3)w.forEach(function(d){h+=draftCard(d);});
+  else ['A','B','C'].forEach(function(b){
+    var g=w.filter(function(d){return d.band===b;});if(!g.length)return;
+    h+='<div class="grp">'+bandChip(b,BANDS[b].name+' · '+g.length)+(g.length>1?'<button class="btn sm" data-act="approveGroup" data-b="'+b+'">'+(armed===b?'Sure? Approve '+g.length:'Approve all '+g.length)+'</button>':'')+'</div>';
+    g.slice(0,5).forEach(function(d){h+=draftCard(d);});
+    if(g.length>5)h+='<div class="more">+ '+(g.length-5)+' more in this group</div>';
+  });
+  var qs=document.getElementById('queue');if(qs.innerHTML!==h)qs.innerHTML=h;
+}
+var lastFeed='';
+var DEC={DRAFT:1,APPROVED:1,REJECTED:1,ASSIGNED:1,ONSITE:1,FIXED:1,OVERDUE:1,WITHDRAWN:1,RUN:1},PROB={SEEN:1,FLAGGED:1,OVERDUE:1,DRAFT:1,SKIPPED:1};
+function renderFeed(){
+  var pick=feedFilter==='dec'?DEC:feedFilter==='prob'?PROB:null;
+  var sig=feedFilter+':'+W.logs.length+':'+(W.logs[0]?W.logs[0].t+W.logs[0].text.length:0);if(sig===lastFeed)return;lastFeed=sig;
+  var rows=[];for(var i=0;i<W.logs.length&&rows.length<40;i++){var e=W.logs[i];if(!pick||pick[e.tag])rows.push(e);}
+  document.getElementById('feed').innerHTML=rows.map(function(e){return '<div class="ev"><span class="tm">'+hhmm(e.t)+'</span><span class="tag t-'+e.tag+'">'+e.tag+'</span><div>'+(e.site?'<b>'+esc(e.site)+'</b> ':'')+esc(e.text)+'</div></div>';}).join('')||'<div class="empty">Nothing here yet.</div>';
+}
+function renderChart(){
+  var f=W.ser.f,d=W.ser.d,x=W.ser.x,max=4,i,out='',bw=5;
+  for(i=0;i<96;i++)max=Math.max(max,f[i],d[i],x[i]);
+  var H=230,base=206,sc=(base-14)/max,nowX=Math.min(480,W.now/DAY*480);
+  out+='<rect x="'+nowX+'" y="0" width="'+(480-nowX)+'" height="'+H+'" fill="rgba(148,163,255,.05)"/>';
+  for(i=1;i<4;i++)out+='<line x1="'+i*120+'" y1="6" x2="'+i*120+'" y2="'+base+'" stroke="rgba(148,163,255,.12)" stroke-dasharray="3 5"/>';
+  for(i=0;i<96;i++){
+    if(f[i])out+='<rect x="'+(i*bw+1)+'" y="'+(base-f[i]*sc)+'" width="'+(bw-1.4)+'" height="'+f[i]*sc+'" rx="1.2" fill="#ff4d6d" opacity=".85"/>';
+    if(d[i])out+='<circle cx="'+(i*bw+bw/2)+'" cy="'+(base-(f[i]||0)*sc-9)+'" r="'+(2.6+Math.min(d[i],6)*.8)+'" fill="#4f8cff" stroke="#0a1124" stroke-width="1.2"/>';
+    if(x[i])out+='<path d="M'+(i*bw+bw/2-3)+' '+(base+8)+'l2.4 2.6 3.8-5.2" stroke="#2dd4a0" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
+  out+='<line x1="'+nowX+'" y1="2" x2="'+nowX+'" y2="'+base+'" stroke="#4f8cff" stroke-width="1.5"/>';
+  ['00:00','06:00','12:00','18:00','End of day'].forEach(function(l,k){out+='<text x="'+(k*120+(k===4?-2:k===0?2:0))+'" y="226" fill="#7a85a8" font-size="10" text-anchor="'+(k===4?'end':k===0?'start':'middle')+'">'+l+'</text>';});
+  document.getElementById('chart').innerHTML=out;
+}
+function stageCol(t){return t.stage==='planning'?1:(t.stage==='fixed'?3:2);}
+function renderTickets(){
+  var cols=[[],[],[],[]];
+  waitingDrafts().forEach(function(d){cols[0].push({k:'d',o:d});});
+  W.tickets.forEach(function(t){cols[stageCol(t)].push({k:'t',o:t});});
+  var names=['Draft, waiting for a person','With Ticket Planning','With a technician','Fixed'];
+  document.getElementById('kan').innerHTML=cols.map(function(c,i){
+    var rev=c.slice().reverse(),shown=rev.slice(0,14);
+    return '<div class="col"><h4>'+names[i]+'<b>'+c.length+'</b></h4>'+(c.length?shown.map(function(it){
+      var o=it.o,b=BANDS[o.band];
+      if(it.k==='d')return '<div class="tk" data-act="brief" data-id="'+o.id+'" data-modal="d"><div class="id"><span>Draft</span>'+bandChip(o.band)+'</div><div class="t">'+esc(o.title)+'</div><div class="m">'+esc(o.site.name)+' · draft '+hhmm(o.created)+'</div></div>';
+      var due=o.stage==='fixed'?'Closed at '+hhmm(o.fixedAt):(W.now>o.due?'<span class="od">Past due by '+dur(W.now-o.due)+'</span>':'Due in '+dur(o.due-W.now));
+      var det=o.stage==='assigned'?' · technician scheduled':o.stage==='progress'?' · technician on site':'';
+      return '<div class="tk" data-act="brief" data-id="'+o.draft.id+'" data-modal="d"><div class="id"><span>'+o.id+'</span>'+bandChip(o.band)+'</div><div class="t">'+esc(o.title)+'</div><div class="m">'+esc(o.site.name)+det+'</div><div class="m">'+due+'</div></div>';
+    }).join('')+(rev.length>14?'<div class="more">+ '+(rev.length-14)+' more</div>':''):'<div class="empty">Nothing here yet.</div>')+'</div>';
+  }).join('');
+}
+function renderResults(){
+  var s=W.st,max=Math.max(1,s.changes);
+  var rows=[['Status changes read',s.changes,'#4f8cff'],['Faults seen',s.faults,'#ff4d6d'],['Came back by themselves',s.cleared,'#2dd4a0'],['Skipped, planned maintenance',s.skipMaint,'#8c97b8'],['Duplicates prevented',s.dupes+s.merged,'#8c97b8'],['Drafts raised',s.drafts,'#4f8cff'],['Approved, ticket created',s.approved,'#4f8cff'],['Rejected by a person',s.rejected,'#8c97b8'],[W.ended?'Fixed':'Fixed so far',s.fixed,'#2dd4a0']];
+  var md=median(s.ttd),mf=median(s.ttf);if(s.missed)rows.splice(2,0,['Ended before anyone looked',s.missed,'#8c97b8']);
+  var big=W.sites.length>40,list=big?W.sites.slice().sort(function(a,b){return b.fSeen-a.fSeen||b.drafts-a.drafts;}).slice(0,40):W.sites;
+  var h='<div class="card"><h2>What the operator did'+(W.ended?' in a day':' so far')+'</h2>'+
+   '<p class="lead">The operator read <b>'+s.changes+'</b> status changes across '+W.sites.length+' sites and asked a person for <b>'+s.drafts+'</b> decisions. <b>'+s.cleared+'</b> faults cleared on their own and never became tickets'+(s.approved?', and <b>'+s.approved+'</b> tickets went out with the history and the parts to bring':'')+'.</p>'+
+   '<div class="fun">'+rows.map(function(r){return '<div class="fr"><span>'+r[0]+'</span><div class="bar"><i style="width:'+(r[1]/max*100)+'%;--c:'+r[2]+'"></i></div><span class="v">'+r[1]+'</span></div>';}).join('')+'</div></div>'+
+   '<div class="stat3">'+
+   '<div class="card kpi"><div class="l">Fault to draft</div><div class="n">'+(md===null?'–':dur(md))+'</div><div class="s">median, from the moment it went down</div></div>'+
+   '<div class="card kpi"><div class="l">Ticket to fixed</div><div class="n">'+(mf===null?'–':dur(mf))+'</div><div class="s">median, for the '+s.fixed+' fixed</div></div>'+
+   '<div class="card kpi'+(s.overdue?' hot':'')+'"><div class="l">Went past due</div><div class="n">'+s.overdue+'</div><div class="s">tickets that missed their window</div></div>'+
+   '<div class="card kpi"><div class="l">Flagged, no ticket</div><div class="n">'+s.flagged+'</div><div class="s">flapping devices on watch</div></div></div>'+
+   '<div class="card"><h3>By site'+(big?' <em>the 40 busiest of '+W.sites.length+'</em>':'')+'</h3><div class="scroll"><table><thead><tr><th>Site</th><th>Type</th><th class="n">Faults seen</th><th class="n">Waited out</th><th class="n">Drafts</th><th class="n">Tickets</th><th>Now</th></tr></thead><tbody>'+
+   list.map(function(x){var st=siteStatus(x);return '<tr><td><a href="#" data-act="site" data-id="'+x.id+'" style="color:#a9c6ff;text-decoration:none">'+esc(x.name)+'</a></td><td>'+(x.type==='EV'?'EV charging':'Solar')+'</td><td class="n">'+x.fSeen+'</td><td class="n">'+x.cleared+'</td><td class="n">'+x.drafts+'</td><td class="n">'+x.tickets+'</td><td><span class="chip s-'+st.k+'">'+st.label+'</span></td></tr>';}).join('')+'</tbody></table></div></div>';
+  document.getElementById('res').innerHTML=h;
+}
+function renderScale(){
+  var n=W.sites.length,devs=W.devs.length,looks=W.st.looks,never=W.sites.filter(function(s){return s.looks===0;}).length,pct=Math.round(never/n*100);
+  var tile=function(l,v,s,hot){return '<div class="card kpi'+(hot?' hot':'')+'"><div class="l">'+l+'</div><div class="n">'+v+'</div><div class="s">'+s+'</div></div>';};
+  var rr=regionRows(),worst=worstSites(10);
+  var h='<div class="card"><h2>What changes with more sites</h2>'+
+   '<p class="lead">Pick a fleet size and the same day plays again. At <b>'+n+'</b> sites ('+devs+' devices) the operator looked at a site <b>'+looks+'</b> times, because <b>'+W.st.faults+'</b> faults happened. <b>'+never+'</b> sites ('+pct+'%) never needed a look.</p>'+
+   '<div class="seg" role="group" aria-label="Number of sites"><button data-act="scale" data-n="12"'+(n===12?' class="on"':'')+'>12 sites</button><button data-act="scale" data-n="120"'+(n===120?' class="on"':'')+'>120 sites</button><button data-act="scale" data-n="600"'+(n===600?' class="on"':'')+'>600 sites</button></div>'+
+   '<div class="tiles">'+
+    tile('Status changes read',W.st.changes,'across '+devs+' devices')+
+    tile('Faults seen',W.st.faults,Math.round(W.st.cleared/Math.max(1,W.st.faults)*100)+'% came back by themselves')+
+    tile('Site looks',looks,(looks/n).toFixed(2)+' per site. A look is one read of one site.')+
+    tile('Sites never looked at',never,pct+'% of the fleet')+
+    tile('Busiest 5 minutes',W.peakLooks,'sites looked at in one step')+
+    tile('Drafts raised',W.st.drafts,'asked of a person')+
+    tile('Most waiting at once',W.peakWaiting,'drafts for a person')+
+    tile('Past due',W.st.overdue,'tickets that missed their window',W.st.overdue>0)+
+    tile('Fault to draft',median(W.st.ttd)===null?'–':dur(median(W.st.ttd)),'median, the wait is on purpose')+
+    tile('Fixed',W.st.fixed,'tickets closed')+
+   '</div></div>'+
+   '<div class="two"><div class="card"><h4>What stays flat as sites grow</h4><ul class="lst" style="--c:var(--blue)">'+
+    '<li>A site is looked at only when something changes there. Nothing polls every site with a model.</li>'+
+    '<li>Short drops cost nothing. They clear during the wait and never become a run.</li>'+
+    '<li>One site per run, so one bad site cannot slow the others.</li></ul>'+
+    '<h4 style="margin-top:16px">What grows with faults, not with sites</h4><ul class="lst" style="--c:var(--blue)">'+
+    '<li>Runs and drafts. More sites means more real faults.</li>'+
+    '<li>The queue of drafts waiting for a person.</li>'+
+    '<li>Tickets, technician visits and past-due work.</li></ul></div>'+
+   '<div class="card"><h4>How it keeps things calm</h4><ul class="lst" style="--c:var(--blue)">'+
+    '<li>One open draft per asset, and one site ticket instead of one per device.</li>'+
+    '<li>The queue is grouped by importance, with approve-all for a group.</li>'+
+    '<li>The map shows dots, and a name appears on hover. The feed can show decisions only.</li>'+
+    '<li>Flapping devices are flagged, not ticketed. Planned maintenance is skipped.</li></ul>'+
+    '<h4 style="margin-top:16px">Not proven yet</h4><ul class="lst" style="--c:var(--warn)">'+
+    '<li>This is a replay on invented sites. Run capacity, connector limits and the 15-minute job at 100+ sites still need a real test.</li>'+
+    '<li>Approving every ticket by hand does not scale. The next step is letting low-risk groups go on their own, with a person watching the results.</li></ul></div></div>'+
+   '<div class="two"><div class="card"><h3>By region</h3><div class="scroll"><table><thead><tr><th>Region</th><th class="n">Sites</th><th class="n">Red</th><th class="n">Attention</th><th class="n">Waiting</th></tr></thead><tbody>'+
+    rr.map(function(r){return '<tr><td>'+r.name+'</td><td class="n">'+r.n+'</td><td class="n">'+r.red+'</td><td class="n">'+r.attn+'</td><td class="n">'+r.wait+'</td></tr>';}).join('')+'</tbody></table></div></div>'+
+   '<div class="card"><h3>Red the longest</h3>'+(worst.length?'<div class="scroll"><table><tbody>'+worst.map(function(r){return '<tr><td><a href="#" data-act="site" data-id="'+r.s.id+'" style="color:#a9c6ff;text-decoration:none">'+esc(r.s.name)+'</a></td><td>'+esc(r.s.region)+'</td><td class="n">'+dur(W.now-r.since)+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">No site is red right now.</div>')+'</div></div>';
+  document.getElementById('scl').innerHTML=h;
+}
+function strip(d){
+  var o='<svg class="strip" viewBox="0 0 96 6" preserveAspectRatio="none" shape-rendering="crispEdges">';
+  for(var i=0;i<96;i++){var v=d.hist[i];if(v===255)continue;o+='<rect x="'+i+'" y="0" width="1.04" height="6" fill="'+COL[v]+'"/>';}
+  var nx=Math.min(96,W.now/DAY*96);o+='<rect x="'+nx+'" y="0" width="0.5" height="6" fill="#4f8cff"/></svg>';return o;
+}
+function renderDrawer(){
+  var s=site(drawerSite);if(!s)return;
+  var st=siteStatus(s),logs=[];
+  for(var i=0;i<W.logs.length&&logs.length<12;i++)if(W.logs[i].site===s.name)logs.push(W.logs[i]);
+  var tks=W.tickets.filter(function(t){return t.site===s;});
+  document.getElementById('drawer').innerHTML=
+   '<div class="dh"><div><h2>'+esc(s.name)+'</h2><span class="chip s-'+st.k+'">'+st.label+'</span> <span class="chip nodot">'+(s.type==='EV'?'EV charging':'Solar')+'</span> <span class="chip nodot">'+esc(s.region)+'</span><div class="m" style="color:var(--mut);margin-top:8px">'+esc(siteSentence(s))+'</div></div>'+xbtn('closeDrawer')+'</div>'+
+   '<div class="db"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm pri" data-act="openRun" data-id="'+s.id+'">Run agent here</button><button class="btn sm" data-act="siteFault" data-id="'+s.id+'">Fault one device</button><button class="btn sm" data-act="siteOff" data-id="'+s.id+'">Take the site offline</button><button class="btn sm" data-act="siteHeal" data-id="'+s.id+'">Recover the site</button></div>'+
+   '<h4>Devices, the whole day</h4>'+s.devs.map(function(d){
+      var line=d.run&&d.run.state==='waiting'?'Waiting, '+dur(W.now-d.run.seen)+' of '+d.run.grace+' min':d.openDraft?'Draft waiting for a person':d.openTicket?d.openTicket.id+' '+stageLabel(d.openTicket):d.rejected?'Draft rejected':'';
+      return '<div class="dev"><div class="r"><b>'+esc(d.name)+'</b><span class="chip" style="--c:'+COL[d.st]+'">'+WORD[d.st]+'</span></div>'+strip(d)+(line?'<div class="s">'+esc(line)+'</div>':'')+'</div>';}).join('')+
+   '<div class="hl"><span><i style="background:'+COL[0]+'"></i>Working</span><span><i style="background:'+COL[1]+'"></i>Slipping</span><span><i style="background:'+COL[2]+'"></i>Down</span><span><i style="background:'+COL[5]+'"></i>Night</span></div>'+
+   '<h4>Tickets</h4>'+(tks.length?tks.map(function(t){return '<div class="dev"><div class="r"><b>'+t.id+'</b>'+bandChip(t.band)+'</div><div>'+esc(t.title)+'</div><div class="s">'+stageLabel(t)+(t.overdue&&t.stage!=='fixed'?' · past due':'')+'</div></div>';}).join(''):'<div class="empty">No tickets here today.</div>')+
+   '<h4>What the operator did here</h4>'+(logs.length?logs.map(function(e){return '<div class="ev"><span class="tm">'+hhmm(e.t)+'</span><span class="tag t-'+e.tag+'">'+e.tag+'</span><div>'+esc(e.text)+'</div></div>';}).join(''):'<div class="empty">Nothing yet.</div>')+'</div>';
+}
+function openDrawer(id){drawerSite=id;document.getElementById('drawer').classList.add('open');document.getElementById('scrim').classList.add('show');renderDrawer();}
+function xbtn(act){return '<button class="ibtn" data-act="'+act+'" title="Cancel" aria-label="Cancel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';}
+function scrimOff(){if(drawerSite)return;var any=['modal','runm','schedm'].some(function(id){return document.getElementById(id).classList.contains('show');});if(!any)document.getElementById('scrim').classList.remove('show');}
+function closeDrawer(){drawerSite=null;document.getElementById('drawer').classList.remove('open');scrimOff();}
+function openModal(drId){
+  var dr=W.drafts.filter(function(d){return d.id===drId;})[0];if(!dr)return;
+  var b=BANDS[dr.band],t=dr.ticket,sl=dr.kind==='slip';
+  var steps=[[sl?'Slipping':'Seen',dr.seen,'var(--warn)',sl?'Output started to drop at '+hhmm(dr.seen)+'. Not down, so the operator watches for 2 h.':'Down at '+hhmm(dr.seen)+'. '+(dr.skipped?'The wait was skipped for the demo.':'Waiting '+dur(dr.grace)+' before anything is raised.')],['Re-checked',dr.skipped?dr.created:dr.seen+dr.grace,'var(--blue)',sl?'Still low after 2 h.':'One status read after the wait. Still down.'],['Drafted',dr.created,'var(--blue)','Ticket text written: asset, since when, what it did, parts.']];
+  if(dr.state==='approved'){steps.push(['Approved',t.created,'var(--blue)','Ticket '+t.id+' created. Handed to Ticket Planning.']);if(t.stage!=='planning')steps.push(['Scheduled',t.assignAt,'var(--blue)','A technician is booked with the briefing and parts.']);if(t.stage==='fixed')steps.push(['Fixed',t.fixedAt,'var(--good)','The asset is back. Ticket closed.']);}
+  if(dr.state==='rejected')steps.push(['Rejected',dr.created,'#8c97b8',dr.why]);
+  var m=document.getElementById('modal');
+  m.innerHTML='<div style="display:flex;justify-content:space-between;gap:10px;align-items:start">'+bandChip(dr.band,b.name+' · due in '+b.h+' h')+''+xbtn('closeModal')+'</div><h2>'+esc(dr.title)+'</h2><div style="color:var(--mut)">'+esc(dr.site.name)+(t?' · '+t.id+' · '+stageLabel(t):' · '+(dr.state==='waiting'?'waiting for a person':dr.state))+'</div>'+
+   '<ul class="tl">'+steps.map(function(s){return '<li style="--c:'+s[2]+'"><b>'+s[0]+'</b> <span style="color:var(--dim)">'+hhmm(s[1])+'</span><br><span style="color:#c8d0ee">'+esc(s[3])+'</span></li>';}).join('')+'</ul>'+
+   '<dl class="kv"><dt>Fault code</dt><dd>'+esc(dr.brief.code)+'<br><span style="color:var(--mut)">'+esc(dr.brief.meaning)+'</span></dd><dt>History</dt><dd>'+esc(dr.brief.history)+(dr.brief.repeat?'.<br><span style="color:#fde08a">A repeat fault, so send the part, not just a look.</span>':'.')+'</dd><dt>Open work</dt><dd>'+esc(dr.brief.open)+'</dd><dt>Parts to bring</dt><dd>'+dr.brief.parts.map(esc).join(', ')+'</dd><dt>Hand-over</dt><dd>'+(t?'To Ticket Planning, accepted with this briefing.':'Goes to Ticket Planning once a person approves.')+'</dd></dl>';
+  m.classList.add('show');document.getElementById('scrim').classList.add('show');
+}
+function closeModal(){document.getElementById('modal').classList.remove('show');scrimOff();}
+function nav(v){view=v;['monitor','tickets','results','scale'].forEach(function(x){document.getElementById('v-'+x).hidden=x!==v;});[].forEach.call(document.querySelectorAll('.nv'),function(b){b.classList.toggle('on',b.dataset.v===v);});lastFeed='';queueRender();}
+
+document.addEventListener('click',function(ev){
+  var m=document.getElementById('tryMenu');if(!m.contains(ev.target))m.classList.remove('open');
+  var pl=document.getElementById('plist');if(pl&&!ev.target.closest('.pick'))pl.classList.remove('show');
+  var e=ev.target.closest('[data-act]');
+  if(!e){if(ev.target.id==='scrim'){closeDrawer();closeModal();closeRun();closeSched();}return;}
+  var a=e.dataset.act,id=e.dataset.id;
+  if(e.tagName==='A')ev.preventDefault();
+  if(a==='nav')nav(e.dataset.v);
+  else if(a==='play'){if(timer)pause();else play();}
+  else if(a==='step'){pause();for(var i=0;i<3;i++)stepSim();}
+  else if(a==='speed')setSpeed(e.dataset.s);
+  else if(a==='scale'){m.classList.remove('open');setScale(+e.dataset.n);}
+  else if(a==='restart'){m.classList.remove('open');restart();}
+  else if(a==='menu')m.classList.toggle('open');
+  else if(a==='try'){m.classList.remove('open');tryIt(e.dataset.k);}
+  else if(a==='site')openDrawer(id);
+  else if(a==='closeDrawer')closeDrawer();
+  else if(a==='closeModal')closeModal();
+  else if(a==='openRun')openRun(id||'all');
+  else if(a==='closeRun')closeRun();
+  else if(a==='sched')openSched();
+  else if(a==='closeSched')closeSched();
+  else if(a==='saveSched')saveSched();
+  else if(a==='pickSite')pickSite(id);
+  else if(a==='mv'){mapView=(e.dataset.v==='hub'||e.dataset.v==='list')?e.dataset.v:'reg';listLimit=100;renderMap();queueRender();}
+  else if(a==='more'){listLimit+=100;renderMap();}
+  else if(a==='mf'){mapFilter=e.dataset.f;listLimit=100;[].forEach.call(document.querySelectorAll('#mapSeg button'),function(b){b.classList.toggle('on',b.dataset.f===mapFilter);});queueRender();}
+  else if(a==='doRun')doRun();
+  else if(a==='chat')toggleChat();
+  else if(a==='sugg')chatAsk(e.dataset.q);
+  else if(a==='cact'){var ac=acts[+e.dataset.i];if(!ac||ac.used)return;ac.used=true;[].forEach.call(e.parentNode.querySelectorAll('button'),function(b){b.disabled=true;});var ls=ac.fn()||[];if(ls.length)addMsg('b',ls);queueRender();renderSugg(true);}
+  else if(a==='cnot'){[].forEach.call(e.parentNode.querySelectorAll('button'),function(b){b.disabled=true;});}
+  else if(a==='ff'){feedFilter=e.dataset.f;[].forEach.call(document.querySelectorAll('#ffSeg button'),function(b){b.classList.toggle('on',b.dataset.f===feedFilter);});lastFeed='';queueRender();}
+  else if(a==='approve'){var d1=W.drafts.filter(function(x){return x.id===+id;})[0];approve(d1,'You');queueRender();}
+  else if(a==='reject'){var d2=W.drafts.filter(function(x){return x.id===+id;})[0];reject(d2,'You decided this is not needed.','You');queueRender();}
+  else if(a==='approveGroup'){var bb=e.dataset.b;if(armed!==bb){armed=bb;clearTimeout(armedT);armedT=setTimeout(function(){armed=null;queueRender();},3000);}else{armed=null;var cnt=approveGroup(bb);toast('Approved '+cnt+'. The tickets are with Ticket Planning.');}queueRender();}
+  else if(a==='brief'){if(e.dataset.modal)openModal(+id);else{openBrief[id]=!openBrief[id];queueRender();}}
+  else if(a==='siteFault'){var s1=site(id),h=s1.devs.filter(healthy);if(!h.length){toast('Every device here already has something going on.');}else{var dd=h[rnd(0,h.length-1)];if(dd.solar&&(W.now<360||W.now>=1080)){toast('It is night. A solar fault now would be ignored.');}else{dd.base=FAULT;toast(dd.name+' is now faulty.');if(!timer)play();}}queueRender();}
+  else if(a==='siteOff'){var s2=site(id);if(s2.devs.every(healthy)){s2.devs.forEach(function(x){x.base=OFFL;});toast(s2.name+' stopped answering.');if(!timer)play();}else toast('This site already has something going on.');queueRender();}
+  else if(a==='siteHeal'){site(id).devs.forEach(function(x){x.base=ON;});toast('Recovered. The operator will notice on the next step.');if(!timer)play();queueRender();}
+});
+document.getElementById('auto').addEventListener('change',function(e){auto=e.target.checked;queueRender();});
+document.getElementById('chatf').addEventListener('submit',function(e){e.preventDefault();var i=document.getElementById('chatq'),q=i.value.trim();if(q){i.value='';chatAsk(q);}});
+document.addEventListener('change',function(e){if(e.target.name==='smode'){[].forEach.call(document.querySelectorAll('.sopt'),function(l){l.classList.toggle('on',l.contains(e.target));});}});
+document.addEventListener('input',function(e){if(e.target.id==='rsiteq'){pickedSite=null;var r=document.querySelector('input[name=rscope][value=one]');if(r)r.checked=true;renderPicks();}});
+document.addEventListener('focusin',function(e){if(e.target.id==='rsiteq')renderPicks();});
+document.addEventListener('keydown',function(e){if(e.target.id==='rsiteq'&&e.key==='Enter'){e.preventDefault();var q=e.target.value.trim().toLowerCase(),f=W.sites.filter(function(x){return !q||x.name.toLowerCase().indexOf(q)>-1;})[0];if(f)pickSite(f.id);}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer();closeModal();closeRun();closeSched();if(chatOpen)toggleChat(false);}});
+
+var tipEl=document.getElementById('tip');
+function hideTip(){tipEl.style.display='none';}
+function showTip(el){
+  var s=site(el.dataset.id);if(!s)return;var st=siteStatus(s);
+  tipEl.innerHTML='<b>'+esc(s.name)+'</b><span>'+esc(s.region)+' · '+st.label+'</span><br>'+esc(siteSentence(s));
+  tipEl.style.display='block';
+  var r=el.getBoundingClientRect(),tw=tipEl.offsetWidth,th=tipEl.offsetHeight;
+  var x=Math.min(window.innerWidth-tw-8,Math.max(8,r.left+r.width/2-tw/2)),y=r.top-th-8;if(y<8)y=r.bottom+8;
+  tipEl.style.left=x+'px';tipEl.style.top=y+'px';
+}
+document.addEventListener('mouseover',function(e){var el=e.target.closest&&e.target.closest('.sd,.pin');if(el)showTip(el);else hideTip();});
+document.addEventListener('focusin',function(e){var el=e.target.closest&&e.target.closest('.sd,.pin');if(el)showTip(el);else hideTip();});
+document.addEventListener('focusout',hideTip);
+window.addEventListener('scroll',hideTip,true);
+
+document.title=NAME;document.getElementById('appName').textContent=NAME;document.getElementById('chatName').textContent=NAME;
+build();buildMap();chatReset();render();
+window.__cco={W:function(){return W;},step:stepSim,run:function(m){while(W.now<m&&!W.ended)stepSim();},pause:pause,play:play,setAuto:function(v){auto=v;},restart:restart,nav:nav,scale:setScale,ask:chatAsk,manual:manualRun,respond:respond,suggest:suggestions};
+setTimeout(play,500);
+})();
+</script>
+</body>
+</html>

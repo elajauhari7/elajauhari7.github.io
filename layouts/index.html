@@ -1,0 +1,60 @@
+{{ define "main" }}
+{{- $h := hugo.Data.home -}}
+<main id="main">
+
+<section class="ej-hero">
+  <div class="ej-words">
+    <h1>{{ $h.hero.heading }}</h1>
+    <p>{{ $h.hero.text }}</p>
+    <a class="ej-btn" href="{{ $h.hero.link }}">{{ $h.hero.button }}</a>
+  </div>
+  <img src="{{ $h.hero.photo | relURL }}" alt="{{ $h.hero.photo_alt }}">
+</section>
+
+<section id="about" class="ej-about">
+  <h2>{{ $h.about.title }}</h2>
+  <div>
+    {{- range index $h.about.bios $h.about.use }}
+    <p>{{ . }}</p>
+    {{- end }}
+  </div>
+  <figure class="ej-pair"><img src="{{ $h.about.photo | relURL }}" alt="{{ $h.about.photo_alt }}">{{ with $h.about.art }}<img class="art" src="{{ . | relURL }}" alt="{{ $h.about.art_alt }}">{{ end }}</figure>
+</section>
+
+<section id="experience" class="ej-jobs">
+  <h2>{{ $h.experience.title }}</h2>
+  <ul>
+    {{- range $h.experience.items }}
+    <li><h3>{{ .company }}</h3><p><b>{{ .role }}</b>{{ .work }}</p><span>{{ .years }}</span></li>
+    {{- end }}
+  </ul>
+</section>
+
+<section id="projects" class="ej-work">
+  <h2>{{ $h.projects.title }}</h2>
+  {{ partial "project-cards.html" $h.projects.items }}
+</section>
+
+<section id="artwork" class="ej-art">
+  <h2>{{ $h.artwork.title }}</h2>
+  <p>{{ $h.artwork.text }} I post new ones at <a class="ej-link" href="{{ $h.artwork.instagram_link }}">{{ $h.artwork.instagram }}</a>.</p>
+  <div class="ej-grid">
+    {{- range $h.artwork.items }}
+    {{- $src := printf "https://static.wixstatic.com/media/%s~mv2.jpeg" .id }}
+    <a class="fancybox" rel="artwork" href="{{ $src }}"><img src="{{ $src }}/v1/fill/w_600,h_600,al_c,q_85/{{ .id }}~mv2.jpeg" width="600" height="600" loading="lazy" alt="{{ .alt }}"></a>
+    {{- end }}
+  </div>
+  <div class="ej-row">
+    <a class="ej-btn" href="{{ $h.artwork.instagram_link }}">See more on Instagram</a>
+    <a class="ej-link" href="{{ $h.artwork.more_link }}">{{ $h.artwork.more }}</a>
+  </div>
+</section>
+
+<section id="contact" class="ej-hello">
+  <h2>{{ $h.contact.title }}</h2>
+  <p>{{ $h.contact.text }}</p>
+  <a class="ej-btn" href="mailto:{{ $h.contact.email }}">{{ $h.contact.email }}</a>
+</section>
+
+</main>
+{{ end }}

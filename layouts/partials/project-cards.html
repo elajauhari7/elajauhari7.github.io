@@ -1,0 +1,20 @@
+{{- /* Project cards, used on the homepage and at the end of each case study */ -}}
+<div class="ej-cards">
+  {{- range . }}
+  {{- if .link }}
+  <a class="t-{{ .tone | default "blue" }}{{ if .image }} wide{{ end }}{{ with .shape }} {{ . }}{{ end }}" href="{{ .link | relURL }}">{{ template "card" . }}</a>
+  {{- else }}
+  <div class="t-{{ .tone | default "blue" }}">{{ template "card" . }}</div>
+  {{- end }}
+  {{- end }}
+</div>
+{{- define "card" }}
+  {{- with .icon }}{{ partial "icon.html" . }}{{ end }}
+  {{- with .tag }}<span class="ej-tag">{{ . }}</span>{{ end }}
+  <strong>{{ .cover_big }}</strong>
+  <span class="ej-sub">{{ .cover_small }}</span>
+  <h3>{{ .title }}</h3>
+  <p>{{ .caption }}</p>
+  {{ with .image }}<img class="ej-shot" loading="lazy" src="{{ . | relURL }}" alt="">{{ end }}
+  {{ if .link }}<span class="ej-link">View case study</span>{{ else }}<span class="ej-soon">Case study coming soon</span>{{ end }}
+{{- end }}

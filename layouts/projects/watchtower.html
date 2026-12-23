@@ -1,0 +1,277 @@
+{{ define "main" }}
+{{- $p := .Params -}}{{- $dir := .Params.images_folder -}}{{- $here := .RelPermalink -}}
+{{- $css := resources.Get "css/watchtower.css" | minify -}}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}">
+<main id="main" class="cs wt">
+
+<section class="wt-hero">
+  <canvas aria-hidden="true"></canvas>
+  <div class="wt-words">
+    <span class="wt-badge">{{ $p.hero.badge }}</span>
+    <h1>{{ $p.hero.heading }}</h1>
+    <p>{{ $p.hero.text }}</p>
+    {{ with $p.hero.who }}<p class="wt-for">{{ . }}</p>{{ end }}
+    <div class="wt-break"><button type="button">{{ $p.hero.button }}</button><small>{{ $p.hero.hint }}</small></div>
+  </div>
+  <dl class="wt-tally">{{ range $i, $t := $p.hero.tally }}<div><dd>0</dd><dt>{{ . }}</dt></div>{{ end }}</dl>
+</section>
+
+<section class="cs-facts wt-facts"><dl>{{ range $p.facts }}<div><dt>{{ .label }}</dt><dd><b>{{ .value }}</b>{{ .note }}</dd></div>{{ end }}</dl></section>
+
+<section class="is-white">
+  <h2>{{ $p.today.title }}</h2><p class="cs-lead">{{ $p.today.lead }}</p>
+  <ol class="wt-day" data-watch>{{ range $i, $d := $p.today.items }}<li{{ if .bad }} class="bad"{{ end }} style="--i:{{ $i }}"><time>{{ .time }}</time><h3>{{ .title }}</h3><p>{{ .text }}</p></li>{{ end }}</ol>
+  <div class="wt-stat"><strong>{{ $p.today.stat_big }}</strong><div><p>{{ $p.today.stat_text }}</p><small>{{ $p.today.stat_note }}</small></div></div>
+</section>
+
+<section class="wt-pale">
+  <h2>{{ $p.ticket.title }}</h2>
+  <div class="wt-tickets">
+    <div class="old"><small>{{ $p.ticket.before_label }}</small><h3>{{ $p.ticket.before }}</h3><ul>{{ range $p.ticket.before_gaps }}<li>{{ . }}</li>{{ end }}</ul></div>
+    <div class="new"><small>{{ $p.ticket.after_label }}</small><h3>{{ $p.ticket.after_title }}</h3><p>{{ $p.ticket.after_place }}</p>
+      <dl data-watch>{{ range $i, $r := $p.ticket.after }}<div style="--i:{{ $i }}"><dt>{{ .q }}</dt><dd>{{ .a }}<span>From: {{ .from }}</span></dd></div>{{ end }}</dl></div>
+  </div>
+  <p class="cs-note">{{ $p.ticket.note }}</p>
+</section>
+
+<section class="wt-blue">
+  <h2>{{ $p.flow.title }}</h2><p class="cs-lead">{{ $p.flow.lead }}</p>
+  <div class="wt-run" data-cases="{{ $p.flow.cases | jsonify }}">
+    <div class="wt-queue"><h3>{{ $p.flow.queue_title }}</h3><ol>{{ range $i, $c := $p.flow.cases }}<li><button type="button" aria-pressed="{{ eq $i 0 }}"><time>{{ .at }}</time><span>{{ .name }}<em></em></span></button></li>{{ end }}</ol></div>
+    {{- $c := index $p.flow.cases 0 }}
+    <div class="wt-agent">
+      <div class="wt-bar"><i></i><b>Ready</b><time>{{ $c.at }}</time><button type="button" class="wt-skip">Skip to the end</button></div>
+      <p class="wt-think"></p>
+      <ol class="wt-log"></ol>
+      <div class="wt-out" aria-live="polite"></div>
+    </div>
+    <div class="wt-draft"><h3>{{ $p.flow.draft_title }}</h3>
+      <dl>{{ range $p.flow.draft_fields }}<div><dt>{{ . }}</dt><dd></dd></div>{{ end }}</dl>
+      <div class="wt-call"><button type="button" class="yes">Approve</button><button type="button">Turn down</button></div>
+      <strong class="wt-stamp" aria-hidden="true"></strong>
+    </div>
+  </div>
+  <p class="cs-note">{{ $p.flow.note }}</p>
+</section>
+
+<section class="is-white">
+  <h2>{{ $p.wait.title }}</h2><p class="cs-lead">{{ $p.wait.lead }}</p>
+  {{- $s := $p.wait.start }}{{- $f := index $p.wait.points $s }}
+  <div class="wt-wait" data-points="{{ $p.wait.points | jsonify }}" data-say="{{ $p.wait.say | jsonify }}">
+    <div class="wt-pile" aria-hidden="true">{{ range seq 627 }}<i></i>{{ end }}</div>
+    <div class="wt-dial">
+      <label for="wait">{{ $p.wait.label }}<output for="wait">{{ $f.wait }}</output></label>
+      <input id="wait" type="range" min="0" max="{{ sub (len $p.wait.points) 1 }}" value="{{ $s }}" aria-valuetext="{{ $f.wait }}">
+      <div class="wt-sum" aria-live="polite"><p><strong>{{ $f.asks }}</strong>{{ $p.wait.unit_people }}</p><p><strong class="gone">{{ $f.gone }}</strong>{{ $p.wait.unit_gone }}</p></div>
+      <p class="wt-say">{{ index $p.wait.say $s }}</p>
+    </div>
+  </div>
+  <p class="cs-note">{{ $p.wait.note }}</p>
+</section>
+
+<section class="wt-night" id="prototype">
+  <div class="wt-tryhead"><div><h2>{{ $p.try.title }}</h2><p class="cs-lead">{{ $p.try.lead }}</p></div><a href="{{ $p.prototype | relURL }}" target="_blank" rel="noopener">{{ $p.try.open }}</a></div>
+  <div class="wt-stage" data-src="{{ $p.prototype | relURL }}"><img loading="lazy" src="{{ printf "%s/today.webp" $dir | relURL }}" width="2160" height="1350" alt="The Watchtower demo: a map of 12 sites and two drafts waiting for a person"><button type="button">{{ $p.try.button }}</button></div>
+  <ul class="wt-tips">{{ range $p.try.tips }}<li><h3>{{ .title }}</h3><p>{{ .text }}</p></li>{{ end }}</ul>
+</section>
+
+<section class="is-white">
+  <h2>{{ $p.scale.title }}</h2><p class="cs-lead">{{ $p.scale.lead }}</p>
+  <div class="wt-sizes" role="group" aria-label="Number of sites">{{ range $i, $z := $p.scale.sizes }}<button type="button" aria-pressed="{{ eq $i 2 }}" data-z="{{ . | jsonify }}">{{ .sites }} sites</button>{{ end }}</div>
+  {{- $z := index $p.scale.sizes 2 }}
+  <div class="wt-bars" aria-live="polite">{{ range $k := slice "read" "faults" "asks" }}{{ $n := index $z $k }}<div data-k="{{ $k }}" style="--w:{{ div (mul $n 100.0) $z.read }}%"><p>{{ index $p.scale.rows $k }}</p><i></i><strong>{{ lang.FormatNumber 0 $n }}</strong></div>{{ end }}
+    <p class="wt-never">{{ $p.scale.never }} <b>{{ $z.never }}</b></p></div>
+</section>
+
+<section class="wt-pale">
+  <h2>{{ $p.calm.title }}</h2>
+  <div class="wt-shot" tabindex="0" role="region" aria-label="{{ $p.calm.title }}"><img loading="lazy" src="{{ printf "%s/%s" $dir $p.calm.image | relURL }}" width="2160" height="1290" alt="{{ $p.calm.alt }}"></div>
+  <ul class="wt-tips">{{ range $p.calm.items }}<li><h3>{{ .title }}</h3><p>{{ .text }}</p></li>{{ end }}</ul>
+</section>
+
+<section class="wt-night">
+  <h2>{{ $p.people.title }}</h2>
+  <div class="wt-who"><div><h3>{{ $p.people.can_title }}</h3><ul>{{ range $p.people.can }}<li>{{ . }}</li>{{ end }}</ul></div><div class="you"><h3>{{ $p.people.ask_title }}</h3><ul>{{ range $p.people.ask }}<li>{{ . }}</li>{{ end }}</ul></div></div>
+</section>
+
+<section class="wt-pale">
+  <h2>{{ $p.cost.title }}</h2><p class="cs-lead">{{ $p.cost.lead }}</p>
+  {{- $n := index $p.cost.sites $p.cost.start }}
+  <div class="wt-cost" data-sites="{{ $p.cost.sites | jsonify }}" data-price="{{ $p.cost.per_look }}">
+    <label for="sites">{{ $p.cost.label }}<output for="sites">{{ lang.FormatNumber 0 $n }}</output></label>
+    <input id="sites" type="range" min="0" max="{{ sub (len $p.cost.sites) 1 }}" value="{{ $p.cost.start }}" aria-valuetext="{{ $n }}">
+    {{ range $p.cost.rows }}{{ $c := mul (mul .looks $n) $p.cost.per_look }}<div class="wt-bill{{ if .mine }} mine{{ end }}" data-looks="{{ .looks }}"><p>{{ .name }}</p><i style="--w:{{ div (mul .looks 100.0) 96 }}%"></i><strong>${{ lang.FormatNumber 0 $c }}</strong><span>{{ $p.cost.unit }}</span></div>{{ end }}
+    <p class="wt-less">{{ $p.cost.less }}</p>
+  </div>
+  <p class="cs-note">{{ $p.cost.note }}</p>
+</section>
+
+<section class="is-white">
+  <h2>{{ $p.hurdles.title }}</h2><p class="cs-lead">{{ $p.hurdles.lead }}</p>
+  <ul class="wt-hurdles">{{ range $p.hurdles.items }}<li><div><h3>{{ .title }}</h3><p>{{ .text }}</p></div><div><small>{{ $p.hurdles.plan }}</small><p>{{ .plan }}</p></div></li>{{ end }}</ul>
+</section>
+
+<section class="wt-blue">
+  <h2>{{ $p.proof.title }}</h2><p class="cs-lead">{{ $p.proof.lead }}</p>
+  <div class="wt-proof">{{ range $p.proof.items }}<dl><dt>{{ .name }}</dt><dd><small>{{ $p.proof.now }}</small><strong>{{ .now }}</strong></dd><dd><small>{{ $p.proof.goal }}</small><b>{{ .goal }}</b></dd></dl>{{ end }}</div>
+  <p class="cs-note">{{ $p.proof.note }}</p>
+</section>
+
+<section class="ej-work">
+  <h2>More projects</h2>
+  {{- $others := slice }}
+  {{- range hugo.Data.home.projects.items }}{{ if ne (.link | default "" | relURL) $here }}{{ $others = $others | append . }}{{ end }}{{ end }}
+  {{ partial "project-cards.html" $others }}
+</section>
+</main>
+<script>
+/* Draws: page behaviour for the Watchtower case study */
+(function () {
+  var $ = function (q, e) { return Array.prototype.slice.call((e || document).querySelectorAll(q)); };
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function press(set, b) { set.forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); }
+  function fmt(n) { return Number(n).toLocaleString('en-IN'); }
+
+  /* The lights. Red: gone quiet. Ring: waiting. Green again: came back. Blue: a ticket for a person. */
+  var hero = $('.wt-hero')[0], cv = $('canvas', hero)[0], cx = cv.getContext('2d'), words = $('.wt-words', hero)[0], tally = $('.wt-tally dd');
+  var W, H, dots = [], count = [0, 0, 0], live = false, lastAuto = 0, WAIT = 3000, turn = 0;
+  function lay() {
+    var r = hero.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1), narrow = r.width < 900;
+    W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
+    var w = words.getBoundingClientRect(), x0 = narrow ? 12 : w.right - r.left + 24, y0 = narrow ? w.bottom - r.top + 16 : 18, y1 = H - (narrow ? 150 : 22), aw = W - x0 - 16, ah = y1 - y0;
+    var n = narrow ? 200 : 600, step = Math.sqrt(aw * ah / n), cols = Math.max(1, Math.floor(aw / step)), rows = Math.ceil(n / cols), old = dots; dots = [];
+    for (var i = 0; i < n; i++) {
+      var c = i % cols, q = Math.floor(i / cols), s = Math.sin(i * 127.1) * 43758.5, a = s - Math.floor(s), t = Math.sin(i * 311.7) * 12543.1, b = t - Math.floor(t);
+      dots.push({ x: x0 + (c + .5 + (a - .5) * .62) * aw / cols, y: y0 + (q + .5 + (b - .5) * .62) * ah / rows, r: 2.1 + a * 1.9, a: .32 + b * .5, s: (old[i] || {}).s || 0, t: (old[i] || {}).t || 0, real: (old[i] || {}).real });
+    }
+    paint(performance.now());
+  }
+  function hit(d, real) { if (d.s) return; d.s = 1; d.t = performance.now(); d.real = real; count[0]++; show(); }
+  function show() { tally.forEach(function (e, i) { e.textContent = count[i]; }); }
+  function paint(now) {
+    cx.clearRect(0, 0, W, H);
+    dots.forEach(function (d) {
+      var age = now - d.t, col = '45,212,160', al = d.a, r = d.r;
+      if (d.s === 1 && age > WAIT) { d.s = d.real ? 3 : 2; d.t = now; age = 0; count[d.real ? 2 : 1]++; show(); }
+      if (d.s === 2 && age > 1400 || d.s === 3 && age > 9000) d.s = 0;
+      if (d.s === 1) { col = '255,77,109'; al = 1; r = 5.5; cx.strokeStyle = 'rgba(255,255,255,.95)'; cx.lineWidth = 2.5; cx.beginPath(); cx.arc(d.x, d.y, 13, -1.571, -1.571 + 6.283 * age / WAIT); cx.stroke(); cx.strokeStyle = 'rgba(255,77,109,.4)'; cx.beginPath(); cx.arc(d.x, d.y, 13, 0, 6.283); cx.stroke(); }
+      if (d.s === 2) { al = 1; r = 5.5; cx.strokeStyle = 'rgba(45,212,160,' + (1 - age / 1400) + ')'; cx.lineWidth = 2; cx.beginPath(); cx.arc(d.x, d.y, 8 + age / 60, 0, 6.283); cx.stroke(); }
+      if (d.s === 3) { cx.fillStyle = '#4f8cff'; cx.beginPath(); if (cx.roundRect) cx.roundRect(d.x - 12, d.y - 9, 24, 18, 5); else cx.rect(d.x - 12, d.y - 9, 24, 18); cx.fill(); cx.fillStyle = '#fff'; cx.fillRect(d.x - 7, d.y - 4, 14, 2.4); cx.fillRect(d.x - 7, d.y + 1.4, 9, 2.4); return; }
+      cx.fillStyle = 'rgba(' + col + ',' + al + ')'; cx.beginPath(); cx.arc(d.x, d.y, r, 0, 6.283); cx.fill();
+    });
+  }
+  function busy() { return dots.some(function (d) { return d.s; }); }
+  function random() { var free = dots.filter(function (d) { return !d.s; }); return free[Math.floor(Math.random() * free.length)]; }
+  function loop(now) {
+    if (!live) return;
+    if (!calm && now - lastAuto > 1500 && dots.length) { lastAuto = now; hit(random(), ++turn % 6 === 0); }
+    paint(now); requestAnimationFrame(loop);
+  }
+  /* Every sixth fault is real, close to the prototype's day */
+  var mine = 0;
+  function byHand(d) { hit(d, ++mine % 3 === 0); }
+  $('.wt-break button')[0].addEventListener('click', function () { byHand(random()); });
+  hero.addEventListener('click', function (e) {
+    if (e.target.closest('button')) return;
+    var r = hero.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, best = null, m = 1600;
+    dots.forEach(function (d) { var k = (d.x - x) * (d.x - x) + (d.y - y) * (d.y - y); if (k < m && !d.s) { m = k; best = d; } });
+    if (best) byHand(best);
+  });
+  lay(); addEventListener('resize', lay); if (document.fonts && document.fonts.ready) document.fonts.ready.then(lay);
+  new IntersectionObserver(function (h) { var on = h[0].isIntersecting; if (on && !live) { live = true; requestAnimationFrame(loop); } else if (!on) live = false; }).observe(hero);
+
+  /* The agent at work, one case at a time */
+  var box0 = $('.wt-run')[0], cases = JSON.parse(box0.dataset.cases), jobs = $('.wt-queue button', box0), tags = $('.wt-queue em', box0),
+      bar = $('.wt-bar', box0)[0], state = $('b', bar)[0], clock = $('time', bar)[0], skip = $('.wt-skip', bar)[0],
+      think = $('.wt-think', box0)[0], log = $('.wt-log', box0)[0], res = $('.wt-out', box0)[0],
+      draft = $('.wt-draft', box0)[0], fields = $('dd', draft), call = $('.wt-call button', draft), stamp = $('.wt-stamp', draft)[0], now = 0, turnNo = 0, fast = calm;
+  function mins(t) { t = t.split(':'); return t[0] * 60 + +t[1]; }
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function set0(s, t) { box0.dataset.state = s; state.textContent = t; }
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
+  function sleep(ms) { return new Promise(function (r) { var t0 = performance.now(); (function f() { if (fast || performance.now() - t0 >= ms) r(); else setTimeout(f, 40); })(); }); }
+  async function type(e, text, id) {
+    for (var i = 1; i <= text.length; i += 2) { if (id !== turnNo) return; if (fast) break; e.textContent = text.slice(0, i); await sleep(22); }
+    if (id === turnNo) e.textContent = text;
+  }
+  function finish(c, tag, big, text) {
+    set0('done', 'Done'); tags[now].textContent = tag; skip.hidden = true; res.textContent = '';
+    res.appendChild(el('strong', big)); res.appendChild(el('p', text));
+    if (cases[now + 1]) { var n = el('button', 'Next: ' + cases[now + 1].name.toLowerCase()); n.type = 'button'; n.addEventListener('click', function () { start(now + 1); }); res.appendChild(n); }
+    else { var a = tags.filter(function (t) { return t.textContent; }).length; if (a === cases.length) res.appendChild(el('p', 'Six calls. Only two needed a new ticket.', 'sum')); }
+  }
+  async function start(k) {
+    var id = ++turnNo, c = cases[k], ok = function () { return id === turnNo; }; now = k; fast = calm;
+    press(jobs, jobs[k]); log.textContent = ''; res.textContent = ''; think.textContent = ''; clock.textContent = c.at; skip.hidden = false; tags[k].textContent = '';
+    draft.className = 'wt-draft'; stamp.textContent = ''; fields.forEach(function (f) { f.textContent = ''; }); set0('run', 'Working');
+    await sleep(350); if (!ok()) return; fields[0].textContent = c.fill1;
+    for (var i = 0; i < c.lines.length; i++) {
+      var L = c.lines[i], li = el('li'), dot = el('i'), name = el('span', L.do), got = el('b');
+      await type(think, L.say, id); if (!ok()) return;
+      li.appendChild(dot); li.appendChild(name); li.appendChild(got); li.className = 'now' + (L.wait ? ' waits' : ''); log.appendChild(li);
+      if (L.wait) {
+        set0('wait', 'Waiting'); var a = mins(clock.textContent), b = mins(L.found), t0 = performance.now(), D = 2600, q;
+        do { q = fast ? 1 : Math.min(1, (performance.now() - t0) / D); var m = Math.round(a + (b - a) * q); clock.textContent = two(Math.floor(m / 60)) + ':' + two(m % 60); li.style.setProperty('--w', q * 100 + '%'); if (q < 1) await sleep(40); if (!ok()) return; } while (q < 1);
+        set0('run', 'Working');
+      } else { await sleep(620); if (!ok()) return; }
+      li.className = 'did' + (L.wait ? ' waits' : '') + (L.good ? ' good' : L.bad ? ' bad' : ''); got.textContent = L.found;
+      if (L.fill) fields[L.fill - 1].textContent = L.text;
+      await sleep(420); if (!ok()) return;
+    }
+    await type(think, c.last, id); if (!ok()) return;
+    if (c.end === 'ask') { set0('ask', 'Waiting for you'); skip.hidden = true; draft.classList.add('ask'); }
+    else { draft.classList.add('off'); stamp.textContent = 'Not needed'; finish(c, c.big, c.big, c.text); }
+  }
+  call.forEach(function (b, i) { b.addEventListener('click', function () {
+    if (!draft.classList.contains('ask')) return; var c = cases[now]; draft.className = 'wt-draft ' + (i ? 'off' : 'agreed');
+    if (!i) { stamp.textContent = 'Approved'; think.textContent = 'Thank you. Handing it over with the history and the parts.'; finish(c, c.big, c.big, c.text); }
+    else { stamp.textContent = 'Turned down'; think.textContent = "Understood. I won't ask about this fault again until it clears."; finish(c, 'Turned down', 'Your call', 'The agent wrote it, and you said no. No ticket goes out.'); }
+    var n = $('button', res)[0]; if (n) n.focus({ preventScroll: true });
+  }); });
+  jobs.forEach(function (b, k) { b.addEventListener('click', function () { start(k); }); });
+  skip.addEventListener('click', function () { fast = true; });
+  new IntersectionObserver(function (h, o) { if (h[0].isIntersecting) { o.disconnect(); if (!turnNo) start(0); } }, { threshold: innerWidth < 900 ? .15 : .45 }).observe(box0);
+
+  /* The wait */
+  var box = $('.wt-wait')[0], pts = JSON.parse(box.dataset.points), say = JSON.parse(box.dataset.say), rng = $('input', box)[0], pile = $('.wt-pile i', box), out = $('.wt-sum strong', box);
+  function set() {
+    var k = +rng.value, p = pts[k];
+    $('output', box)[0].textContent = p.wait; rng.setAttribute('aria-valuetext', p.wait); rng.style.setProperty('--f', k / (pts.length - 1) * 100 + '%');
+    out[0].textContent = p.asks; out[1].textContent = p.gone; $('.wt-say', box)[0].textContent = say[k];
+    pile.forEach(function (e, i) { e.className = i < p.asks - p.gone ? 'real' : i < p.asks ? 'noise' : ''; });
+  }
+  rng.addEventListener('input', set); set();
+
+  /* What a day costs */
+  var bill = $('.wt-cost')[0], many = JSON.parse(bill.dataset.sites), sr = $('input', bill)[0];
+  function add() {
+    var n = many[+sr.value]; $('output', bill)[0].textContent = fmt(n); sr.setAttribute('aria-valuetext', n); sr.style.setProperty('--f', sr.value / (many.length - 1) * 100 + '%');
+    $('.wt-bill', bill).forEach(function (d) { $('strong', d)[0].textContent = '$' + Math.round(d.dataset.looks * n * bill.dataset.price).toLocaleString('en-US'); });
+  }
+  sr.addEventListener('input', add); add();
+
+  /* The prototype loads only when asked */
+  var stage = $('.wt-stage')[0];
+  function fit() { var f = $('iframe', stage)[0]; if (f) f.style.transform = 'scale(' + stage.clientWidth / 1440 + ')'; }
+  $('button', stage)[0].addEventListener('click', function () {
+    if (innerWidth < 768) { window.open(stage.dataset.src, '_blank', 'noopener'); return; }
+    var f = document.createElement('iframe'); f.src = stage.dataset.src; f.title = 'Watchtower demo'; stage.appendChild(f); stage.classList.add('live'); fit(); f.focus();
+  });
+  addEventListener('resize', fit);
+
+  /* Three sizes */
+  var sizes = $('.wt-sizes button');
+  sizes.forEach(function (b) { b.addEventListener('click', function () {
+    press(sizes, b); var z = JSON.parse(b.dataset.z);
+    $('.wt-bars > div').forEach(function (d) { var n = z[d.dataset.k]; d.style.setProperty('--w', n / 4011 * 100 + '%'); $('strong', d)[0].textContent = fmt(n); });
+    $('.wt-never b')[0].textContent = z.never;
+  }); });
+
+  /* Animate when seen */
+  if (!calm) $('[data-watch]').forEach(function (el) {
+    el.classList.add('wait');
+    new IntersectionObserver(function (h, o) { if (h[0].isIntersecting) { o.disconnect(); el.classList.add('go'); } }, { threshold: .3 }).observe(el);
+  });
+})();
+</script>
+{{ end }}

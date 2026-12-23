@@ -1,0 +1,182 @@
+{{ define "main" }}
+{{- $p := .Params -}}{{- $dir := .Params.images_folder -}}{{- $here := .RelPermalink -}}
+{{- $css := resources.Get "css/lollipop.css" | minify -}}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}">
+<main id="main" class="cs lp">
+
+<section class="lp-hero" data-step="0">
+  <div class="lp-words">
+    <span class="lp-badge">{{ $p.hero.badge }}</span>
+    <h1>{{ $p.hero.heading }}</h1>
+    <p>{{ $p.hero.text }}</p>
+    <div class="lp-reel">
+      <ol>{{ range $i, $c := $p.hero.scenes }}<li><button type="button" data-s="{{ .seconds }}"{{ if eq $i 0 }} aria-current="step"{{ end }}><i></i>{{ .text }}</button></li>{{ end }}</ol>
+      <button type="button" class="lp-play" data-play="{{ $p.hero.play }}" data-pause="{{ $p.hero.pause }}">{{ $p.hero.pause }}</button>
+    </div>
+  </div>
+  <div class="lp-stage" role="img" aria-label="A short film: a PayPal bar slides into a shop, opens, and shows Vikram's deals">
+    {{ range slice "cash" "pct" "jewel" "ring" }}<img class="lp-fly {{ . }}" src="{{ printf "%s/%s.webp" $dir . | relURL }}" alt="">{{ end }}
+    <div class="lp-phone lp-live">
+      <img src="{{ printf "%s/trending.webp" $dir | relURL }}" width="750" height="1622" alt="">
+      <div class="lp-w"><img src="{{ printf "%s/mark.webp" $dir | relURL }}" alt=""><span>{{ $p.hero.bar }}</span><em>{{ $p.hero.badge_text }}</em></div>
+      <img class="lp-over one" src="{{ printf "%s/level-0.webp" $dir | relURL }}" alt=""><img class="lp-over two" src="{{ printf "%s/deals.webp" $dir | relURL }}" alt="">
+      <i class="lp-tap"></i>
+    </div>
+  </div>
+</section>
+
+<section class="cs-facts lp-facts"><dl>{{ range $p.facts }}<div><dt>{{ .label }}</dt><dd><b>{{ .value }}</b>{{ .note }}</dd></div>{{ end }}</dl></section>
+
+<section class="is-white">
+  <h2>{{ $p.levels.title }}</h2><p class="cs-lead">{{ $p.levels.lead }}</p>
+  <div class="lp-levels">
+    <div class="lp-pick" role="tablist">{{ range $i, $l := $p.levels.items }}<button type="button" role="tab" id="lv{{ $i }}" aria-controls="lp{{ $i }}" aria-selected="{{ eq $i $p.levels.start }}"><b>{{ .name }}</b><span>{{ .sure }}</span></button>{{ end }}</div>
+    <div class="lp-trio">{{ range $i, $l := $p.levels.items }}<div class="lp-phone{{ if eq $i $p.levels.start }} on{{ end }}"><img loading="lazy" src="{{ printf "%s/%s" $dir .image | relURL }}" width="804" height="1748" alt="{{ .name }}: {{ .says }}"></div>{{ end }}</div>
+    {{ range $i, $l := $p.levels.items }}<div class="lp-say" role="tabpanel" id="lp{{ $i }}" aria-labelledby="lv{{ $i }}"{{ if ne $i $p.levels.start }} hidden{{ end }}><strong>“{{ .says }}”</strong><p>{{ .text }}</p></div>{{ end }}
+  </div>
+</section>
+
+<section class="lp-lab">
+  <h2>{{ $p.lab.title }}</h2><p class="cs-lead">{{ $p.lab.lead }}</p>
+  <div class="lp-bench">
+    <div class="lp-phone"><img loading="lazy" src="{{ printf "%s/trending.webp" $dir | relURL }}" width="750" height="1622" alt="A clothes shop with a row of PayPal picks"><button type="button" class="lp-w" aria-label="Your widget. Tap to fold it up." data-size="s" data-tone="white" data-badge="num" data-words="offer" data-pic="no" data-move="no" data-text="{{ $p.lab.text | jsonify }}"><img src="{{ printf "%s/mark.webp" $dir | relURL }}" alt=""><img class="pic" src="{{ printf "%s/person.webp" $dir | relURL }}" alt=""><span>{{ $p.lab.text.offer }}</span><em><i>2 deals</i><i>Save now</i></em></button></div>
+    <div class="lp-tools">
+      <div class="lp-big" aria-hidden="true"></div><small class="lp-hint">{{ $p.lab.tap }}</small>
+      <div class="lp-knobs">{{ range $p.lab.controls }}{{ $k := .key }}<fieldset data-key="{{ .key }}"><legend>{{ .name }}</legend><div>{{ range $i, $o := .options }}<button type="button" aria-pressed="{{ eq $i 0 }}" data-v="{{ .value }}" data-why="{{ .why }}" data-catch="{{ .catch }}">{{ .label }}</button>{{ end }}</div></fieldset>{{ end }}</div>
+      {{- $o := index (index $p.lab.controls 0).options 0 }}
+      <dl aria-live="polite"><div><dt>{{ $p.lab.why }}</dt><dd>{{ $o.why }}</dd></div><div><dt>{{ $p.lab.catch }}</dt><dd>{{ $o.catch }}</dd></div></dl>
+    </div>
+  </div>
+</section>
+
+<section class="is-white">
+  <h2>{{ $p.closeup.title }}</h2>
+  <div class="lp-wall">{{ range $i, $c := $p.closeup.items }}<figure class="{{ .tone }} {{ .shape }}"><div><img loading="lazy" src="{{ printf "%s/%s" $dir .image | relURL }}" width="{{ .w }}" height="{{ .h }}" alt="{{ .alt }}"></div><figcaption><h3>{{ .title }}</h3><p>{{ .text }}</p></figcaption></figure>{{ end }}</div>
+</section>
+
+<section class="lp-blue">
+  <h2>{{ $p.hellos.title }}</h2><p class="cs-lead">{{ $p.hellos.lead }}</p>
+  <div class="lp-who" role="group" aria-label="Who is shopping">{{ range $i, $g := $p.hellos.groups }}<button type="button" aria-pressed="{{ eq $i 2 }}">{{ .name }} <span>{{ len .items }}</span></button>{{ end }}</div>
+  <div class="lp-hellos">{{ range $i, $g := $p.hellos.groups }}<ul{{ if ne $i 2 }} hidden{{ end }}>{{ range $j, $t := .items }}<li style="--i:{{ $j }}"><img src="{{ printf "%s/mark.webp" $dir | relURL }}" alt=""><span>{{ replaceRE "Vikram" "<b>Vikram</b>" . | safeHTML }}</span><em>2 deals</em></li>{{ end }}</ul>{{ end }}</div>
+</section>
+
+<section class="lp-sky lp-shop">
+  {{- $c0 := index $p.shop.cases 0 }}
+  <h2>{{ $p.shop.title }}</h2><p class="cs-lead">{{ $p.shop.lead }}</p>
+  <div class="lp-counter">
+    <div class="lp-woes">{{ range $i, $c := $p.shop.cases }}<button type="button" aria-pressed="{{ eq $i 0 }}" data-when="{{ .when }}" data-words="{{ .words }}" data-offer="{{ .offer }}" data-gets="{{ .gets }}" data-watch="{{ .watch }}">{{ .problem }}</button>{{ end }}</div>
+    <div class="lp-phone"><img loading="lazy" src="{{ printf "%s/trending.webp" $dir | relURL }}" width="750" height="1622" alt="Maya's shop on a phone"><div class="lp-w"><img src="{{ printf "%s/mark.webp" $dir | relURL }}" alt=""><span data-f="words">{{ $c0.words }}</span><em>2 deals</em></div></div>
+    <div class="lp-rule" aria-live="polite">
+      <div class="lp-if"><p><small>{{ $p.shop.when }}</small><b data-f="when">{{ $c0.when }}</b></p><p><small>{{ $p.shop.show }}</small><b data-f="offer">{{ $c0.offer }}</b></p></div>
+      <small>{{ $p.shop.gets }}</small><strong data-f="gets">{{ $c0.gets }}</strong>
+      <small>{{ $p.shop.watch }}</small><b data-f="watch">{{ $c0.watch }}</b>
+    </div>
+  </div>
+  <p class="cs-note">{{ $p.shop.note }}</p>
+</section>
+
+<section class="is-white">
+  <h2>{{ $p.bets.title }}</h2><p class="cs-lead">{{ $p.bets.lead }}</p>
+  <div class="lp-bets" data-watch><small>{{ $p.bets.high }}</small><small>{{ $p.bets.low }}</small>{{ range $i, $b := $p.bets.items }}<button type="button" aria-pressed="{{ eq $i 0 }}" data-text="{{ .text }}" style="--h:{{ .height }};--c:{{ .tone | safeCSS }};--i:{{ $i }}"><i></i><span>{{ .name }}</span></button>{{ end }}</div>
+  <p class="lp-bet" aria-live="polite"><strong>{{ (index $p.bets.items 0).name }}</strong><span>{{ (index $p.bets.items 0).text }}</span></p>
+</section>
+
+<section class="lp-navy">
+  {{- $m := $p.metrics }}
+  <h2>{{ $m.title }}</h2><p class="cs-lead">{{ $m.lead }}</p>
+  <div class="lp-flow" data-seen="{{ $m.visitors }}" data-order="{{ $m.order }}" data-cur="{{ $m.currency }}">{{ range $m.steps }}
+    <div class="lp-stepx" style="--c:{{ .tone | safeCSS }}"><span class="lp-dot"><i></i></span><strong>{{ if not .key }}{{ lang.FormatNumberCustom 0 $m.visitors }}{{ end }}</strong><b>{{ .name }}</b>
+      {{ if .key }}<label><span>{{ .ask }}</span><input type="range" min="1" max="{{ .max }}" value="{{ .percent }}"><output></output></label><p>{{ .lift }}</p>{{ end }}</div>{{ end }}
+  </div>
+  <p class="lp-worth"><strong></strong> <span>{{ $m.worth }}</span></p><p class="cs-note">{{ $m.example }}</p>
+  <div class="lp-guard"><div class="lp-fair"><h3>{{ $m.fair.title }}</h3><div aria-hidden="true"><i>{{ range seq 12 }}<u></u>{{ end }}</i><i>{{ range seq 12 }}<u></u>{{ end }}</i></div><p>{{ $m.fair.text }}</p></div>
+  <div><h3>{{ $m.stop_title }}</h3><ul>{{ range $m.stops }}<li><b>{{ .name }}</b><span>{{ .text }}</span></li>{{ end }}</ul></div></div>
+</section>
+
+<section class="lp-pale">
+  <h2>{{ $p.limits.title }}</h2><p class="cs-lead">{{ $p.limits.lead }}</p>
+  <ul class="lp-no">{{ range $p.limits.items }}<li><h3>{{ .idea }}</h3><p>{{ .answer }}</p></li>{{ end }}</ul>
+</section>
+
+<section class="lp-sky">
+  <h2>{{ $p.next.title }}</h2>
+  <ul class="lp-get">{{ range $p.next.items }}<li><strong>{{ .who }}</strong><p>{{ .gets }}</p></li>{{ end }}</ul>
+  <p class="cs-note">{{ $p.next.note }}</p>
+</section>
+
+<section class="ej-work">
+  <h2>More projects</h2>
+  {{- $others := slice }}
+  {{- range hugo.Data.home.projects.items }}{{ if ne (.link | default "" | relURL) $here }}{{ $others = $others | append . }}{{ end }}{{ end }}
+  {{ partial "project-cards.html" $others }}
+</section>
+</main>
+<script>
+/* Draws: page behaviour for the Lollipop case study */
+(function () {
+  var $ = function (q, e) { return Array.prototype.slice.call((e || document).querySelectorAll(q)); };
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function press(set, b) { set.forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); }
+
+  /* The film. It loops, stops when out of sight, and can be paused. */
+  var hero = $('.lp-hero')[0], reel = $('.lp-reel')[0], shots = $('.lp-reel li button'), play = $('.lp-play')[0], on = !calm, seen = true, at = 0, tm;
+  function scene(n) {
+    clearTimeout(tm); at = n; hero.dataset.step = n;
+    shots.forEach(function (b, i) { b.classList.toggle('done', i < n); if (i === n) { b.setAttribute('aria-current', 'step'); b.style.setProperty('--t', b.dataset.s + 's'); } else b.removeAttribute('aria-current'); });
+    var run = on && seen; reel.classList.toggle('run', run); hero.classList.toggle('run', run); play.textContent = on ? play.dataset.pause : play.dataset.play;
+    if (run) tm = setTimeout(function () { scene((at + 1) % shots.length); }, shots[n].dataset.s * 1000);
+  }
+  shots.forEach(function (b, i) { b.addEventListener('click', function () { scene(i); }); });
+  play.addEventListener('click', function () { on = !on; scene(on && at === shots.length - 1 ? 0 : at); });
+  new IntersectionObserver(function (h) { var s = h[0].isIntersecting; if (s !== seen) { seen = s; scene(at); } }, { threshold: .15 }).observe($('.lp-stage')[0]);
+  scene(calm ? shots.length - 1 : 0);
+  if (!calm && matchMedia('(hover: hover)').matches) hero.addEventListener('pointermove', function (e) {
+    var r = hero.getBoundingClientRect(); hero.style.setProperty('--x', ((e.clientX - r.left) / r.width - .5).toFixed(3)); hero.style.setProperty('--y', ((e.clientY - r.top) / r.height - .5).toFixed(3));
+  });
+
+  /* Who is there */
+  var tabs = $('.lp-pick button'), trio = $('.lp-trio .lp-phone'), panel = $('.lp-say');
+  function who(n) { tabs.forEach(function (t, i) { t.setAttribute('aria-selected', i === n); t.tabIndex = i === n ? 0 : -1; trio[i].classList.toggle('on', i === n); trio[i].dataset.off = i - n; panel[i].hidden = i !== n; }); }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { who(i); }); trio[i].addEventListener('click', function () { who(i); });
+    t.addEventListener('keydown', function (e) { var n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -1; if (tabs[n]) { who(n); tabs[n].focus(); } });
+  });
+  who(tabs.findIndex(function (t) { return t.getAttribute('aria-selected') === 'true'; }));
+
+  /* The lab: one widget in the shop, and a big copy of it */
+  var w = $('.lp-bench .lp-w')[0], big = $('.lp-big')[0], words = JSON.parse(w.dataset.text), dd = $('.lp-tools dd');
+  function copy() { var c = w.cloneNode(true); c.tabIndex = -1; c.removeAttribute('aria-label'); big.textContent = ''; var d = document.createElement('div'); d.className = c.className; Array.prototype.forEach.call(c.attributes, function (a) { if (a.name.indexOf('data-') === 0) d.setAttribute(a.name, a.value); }); while (c.firstChild) d.appendChild(c.firstChild); big.appendChild(d); }
+  $('.lp-knobs fieldset').forEach(function (f) { var bs = $('button', f); bs.forEach(function (b) { b.addEventListener('click', function () {
+    press(bs, b); w.dataset[f.dataset.key] = b.dataset.v; if (f.dataset.key === 'words') $('span', w)[0].textContent = words[b.dataset.v];
+    dd[0].textContent = b.dataset.why; dd[1].textContent = b.dataset.catch; copy();
+  }); }); });
+  w.addEventListener('click', function () { w.classList.toggle('fold'); copy(); }); copy();
+
+  /* 36 hellos */
+  var ask = $('.lp-who button'), lists = $('.lp-hellos ul');
+  ask.forEach(function (b, i) { b.addEventListener('click', function () { press(ask, b); lists.forEach(function (l, k) { l.hidden = k !== i; }); }); });
+
+  /* The shop's side */
+  var woes = $('.lp-woes button'), bar = $('.lp-counter .lp-w')[0];
+  woes.forEach(function (b) { b.addEventListener('click', function () { press(woes, b); $('.lp-counter [data-f]').forEach(function (e) { e.textContent = b.dataset[e.dataset.f]; }); if (!calm) { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; } }); });
+
+  /* From seeing it to buying. Circle areas match the numbers. */
+  var flow = $('.lp-flow')[0], cols = $('.lp-stepx', flow), nf = new Intl.NumberFormat('en-US');
+  function sum() {
+    var n = +flow.dataset.seen, first = n;
+    cols.forEach(function (c) { var r = $('input', c)[0]; if (r) { n = n * r.value / 100; $('output', c)[0].textContent = r.value + '%'; r.style.setProperty('--p', (r.value - r.min) / (r.max - r.min) * 100 + '%'); } $('strong', c)[0].textContent = nf.format(Math.round(n)); c.style.setProperty('--s', Math.sqrt(n / first)); });
+    $('.lp-worth strong')[0].textContent = flow.dataset.cur + nf.format(Math.round(n) * flow.dataset.order);
+  }
+  $('input', flow).forEach(function (r) { r.addEventListener('input', sum); }); sum();
+
+  /* Nine bets */
+  var bets = $('.lp-bets button'), bet = $('.lp-bet')[0];
+  bets.forEach(function (b) { b.addEventListener('click', function () { press(bets, b); $('strong', bet)[0].textContent = $('span', b)[0].textContent; $('span', bet)[0].textContent = b.dataset.text; }); });
+
+  if (!calm) $('[data-watch]').forEach(function (el) {
+    el.classList.add('wait');
+    new IntersectionObserver(function (h, o) { if (h[0].isIntersecting) { o.disconnect(); el.classList.add('go'); } }, { threshold: .35 }).observe(el);
+  });
+})();
+</script>
+{{ end }}

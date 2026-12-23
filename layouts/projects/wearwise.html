@@ -1,0 +1,184 @@
+{{ define "main" }}
+{{- $p := .Params -}}{{- $dir := .Params.images_folder -}}{{- $here := .RelPermalink -}}
+{{- $css := resources.Get "css/wearwise.css" | minify -}}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}">
+<main id="main" class="cs ww">
+
+<section class="ww-hero">
+  <div class="ww-top">
+    <div><span class="ww-badge">{{ $p.hero.badge }}</span><h1>{{ $p.hero.heading }}</h1></div>
+    <p>{{ $p.hero.text }}</p>
+  </div>
+  <div class="ww-ask">
+    <h2>{{ $p.hero.prompt }}</h2>
+    <div>{{ range $i, $m := $p.hero.mornings }}<button type="button" aria-pressed="{{ eq $i 0 }}" data-pick="{{ .pick }}" data-why="{{ .why }}">{{ .say }}</button>{{ end }}</div>
+    <p aria-live="polite">{{ (index $p.hero.mornings 0).why }}</p>
+  </div>
+  {{- $first := split (index $p.hero.mornings 0).pick " " }}
+  <ul class="ww-rail" role="presentation">{{ range $p.hero.rail }}<li data-g="{{ . }}"{{ if in $first . }} class="on"{{ end }}>{{ partial "garment.html" . }}</li>{{ end }}</ul>
+  <small>{{ $p.hero.note }}</small>
+</section>
+
+<section class="cs-facts ww-facts"><dl>{{ range $p.facts }}<div><dt>{{ .label }}</dt><dd><b>{{ .value }}</b>{{ .note }}</dd></div>{{ end }}</dl></section>
+
+<section class="ww-oat">
+  <h2>{{ $p.problem.title }}</h2><p class="cs-lead">{{ $p.problem.lead }}</p>
+  <div class="ww-fifty" data-watch role="img" aria-label="{{ $p.problem.worn }} of 50 hangers are filled">{{ range $i := seq 0 49 }}<svg viewBox="0 0 48 46"{{ if in (slice 3 8 14 19 23 31 36 42 47) $i }} class="on" style="--i:{{ mod $i 9 }}"{{ end }} aria-hidden="true"><path class="h" d="M24 17v-4c0-2 4-3 4-6a4 4 0 0 0-8-.500M24 17 5 28c-3 2-2 5 1 5h36c3 0 4-3 1-5Z"/><path class="t" d="M17 17 6 22 1 34l9 4 2-4v11h24V34l2 4 9-4-5-12-11-5c-3 5-11 5-14 0Z"/></svg>{{ end }}</div>
+  <div class="ww-two">{{ range $p.problem.stats }}<div><strong>{{ .big }}</strong><p>{{ .text }}</p></div>{{ end }}<p>{{ $p.problem.note }}</p></div>
+</section>
+
+<section class="is-white">
+  <h2>{{ $p.people.title }}</h2><p class="cs-lead">{{ $p.people.lead }}</p>
+  <div class="ww-people">{{ range $p.people.items }}<article>
+    <div class="ww-peg">{{ partial "garment.html" .wear }}</div>
+    <h3>{{ .name }}</h3><small>{{ .job }}</small>
+    <blockquote>“{{ .quote }}”</blockquote>
+    <dl><dt>What happens now</dt><dd>{{ .does }}</dd><dt>What would help</dt><dd>{{ .wants }}</dd></dl>
+  </article>{{ end }}</div>
+</section>
+
+<section class="ww-coral">
+  <h2>{{ $p.day.title }}</h2><p class="cs-lead">{{ $p.day.lead }}</p>
+  <div class="ww-day">
+    <svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 105C30 108 45 110 70 114C150 126 215 240 280 240C370 240 430 150 510 150C590 150 640 162 720 162C810 162 870 60 930 42C960 34 980 31 1000 30"/></svg>
+    {{ range $i, $d := $p.day.items }}<button type="button" style="left:{{ .x }}%;top:{{ .y }}%"{{ if .low }} class="low"{{ end }} aria-pressed="{{ eq $i $p.day.start }}"><i></i><span><b>{{ .time }}</b>{{ .name }}</span></button>{{ end }}
+  </div>
+  <div class="ww-moments" aria-live="polite">{{ range $i, $d := $p.day.items }}<div{{ if eq $i $p.day.start }} class="on"{{ end }}>
+    <blockquote><small>{{ .time }}, {{ lower .feel }}</small>“{{ .quote }}”</blockquote>
+    <dl><dt>What goes wrong</dt><dd>{{ .problem }}</dd><dt>My idea</dt><dd>{{ .idea }}</dd></dl></div>{{ end }}</div>
+</section>
+
+<section class="ww-oat">
+  <h2>{{ $p.learned.title }}</h2>
+  <ul class="ww-learn">{{ range $p.learned.items }}<li><strong>{{ .big }}</strong><p>{{ .text }}</p></li>{{ end }}</ul>
+</section>
+
+<section class="is-white">
+  <h2>{{ $p.gap.title }}</h2><p class="cs-lead">{{ $p.gap.lead }}</p>
+  <div class="ww-tablebox" tabindex="0" role="region" aria-label="{{ $p.gap.title }}"><table>
+    <thead><tr><td></td>{{ range $p.gap.apps }}<th scope="col">{{ . }}</th>{{ end }}</tr></thead>
+    <tbody>{{ range $p.gap.rows }}<tr><th scope="row">{{ .name }}</th>{{ range .has }}<td><span class="{{ . }}">{{ if eq . "yes" }}Yes{{ else if eq . "no" }}No{{ else }}Partly{{ end }}</span></td>{{ end }}</tr>{{ end }}</tbody>
+  </table></div>
+  <p class="cs-note">{{ $p.gap.note }}</p>
+</section>
+
+<section class="ww-sage">
+  <h2>{{ $p.rules.title }}</h2>
+  <ol class="ww-tags">{{ range $i, $r := $p.rules.items }}<li><h3>{{ .title }}</h3><p>See it in: <b>{{ .where }}</b></p></li>{{ end }}</ol>
+</section>
+
+<section class="ww-oat">
+  <h2>{{ $p.scope.title }}</h2><p class="cs-lead">{{ $p.scope.lead }}</p>
+  <ol class="ww-loop">{{ range $p.scope.loop }}<li>{{ . }}</li>{{ end }}</ol>
+  <div class="ww-bags"><div class="now"><h3>{{ $p.scope.now_title }}</h3><ul>{{ range $p.scope.now }}<li>{{ . }}</li>{{ end }}</ul></div><div><h3>{{ $p.scope.later_title }}</h3><ul>{{ range $p.scope.later }}<li>{{ . }}</li>{{ end }}</ul></div></div>
+</section>
+
+<section class="is-white ww-app">
+  <h2>{{ $p.app.title }}</h2>
+  <div class="ww-walk">
+    <div class="ww-stick">{{ partial "app-phone.html" (dict "shots" $p.app.steps "dir" $dir) }}</div>
+    <ol>{{ range $i, $s := $p.app.steps }}<li><div><h3>{{ .title }}</h3><p>{{ .text }}</p></div>{{ partial "app-phone.html" (dict "shots" (slice .) "dir" $dir) }}</li>{{ end }}</ol>
+  </div>
+</section>
+
+<section class="ww-amber">
+  <div class="ww-cost" data-price="{{ $p.cost.price }}">
+    <div>
+      <h2>{{ $p.cost.title }}</h2><p class="cs-lead">{{ $p.cost.lead }}</p>
+      <div class="ww-calc">{{ partial "garment.html" $p.cost.item }}
+        <div><output for="wears"><strong>₹{{ lang.FormatNumber 0 $p.cost.price }}</strong> {{ $p.cost.unit }}</output>
+        <label for="wears">Worn <b>1 time</b></label>
+        <input id="wears" type="range" min="1" max="{{ $p.cost.max }}" value="{{ $p.cost.start }}"></div>
+      </div>
+      <p class="ww-after">{{ $p.cost.text }}</p>
+    </div>
+    {{ partial "app-phone.html" (dict "shots" (slice (dict "image" $p.cost.image "alt" $p.cost.alt "y" 60)) "dir" $dir) }}
+  </div>
+</section>
+
+<section class="ww-oat">
+  <h2>{{ $p.choices.title }}</h2>
+  <div class="ww-pickbar"><p class="cs-lead">{{ $p.choices.lead }}</p><button type="button" class="ww-all">{{ $p.choices.all }}</button></div>
+  <div class="ww-picks">{{ range $i, $c := $p.choices.items }}<div class="open"><h3>{{ .ask }}</h3>
+    <div>{{ if modBool $i 2 }}<button type="button">{{ .other }}</button><button type="button" class="mine">{{ .mine }}</button>{{ else }}<button type="button" class="mine">{{ .mine }}</button><button type="button">{{ .other }}</button>{{ end }}</div>
+    <p aria-live="polite"><span><b>I chose “{{ .mine }}”.</b> {{ .why }}</span><em>{{ $p.choices.hint }}</em></p></div>{{ end }}</div>
+</section>
+
+<section class="is-white">
+  <h2>{{ $p.wrong.title }}</h2><p class="cs-lead">{{ $p.wrong.lead }}</p>
+  <ul class="ww-wrong">{{ range $p.wrong.items }}<li><div class="{{ .icon }}">{{ range split .icon " " }}{{ $n := . }}{{ if in (slice "blur" "half") . }}{{ $n = cond (eq . "blur") "kurta" "jacket" }}{{ end }}{{ partial "garment.html" $n }}{{ end }}</div><h3>{{ .title }}</h3><p>{{ .text }}</p></li>{{ end }}</ul>
+</section>
+
+<section class="ww-oat">
+  <h2>{{ $p.look.title }}</h2><p class="cs-lead">{{ $p.look.lead }}</p>
+  <ul class="ww-cloth">{{ range $p.look.items }}<li><i style="background:{{ .hex | safeCSS }}"></i><b>{{ .name }}</b><span>{{ .use }}</span></li>{{ end }}</ul>
+</section>
+
+<section class="ww-sage">
+  <h2>{{ $p.goals.title }}</h2>
+  <div class="ww-goal"><strong>{{ $p.goals.main.big }}</strong><p>{{ $p.goals.main.text }}</p></div>
+  <div class="ww-goals">{{ range $p.goals.items }}<div><strong>{{ .big }}</strong><p>{{ .text }}</p></div>{{ end }}</div>
+  <h3 class="ww-nott">{{ $p.goals.not_title }}</h3>
+  <ul class="ww-not">{{ range $p.goals.not }}<li><s>{{ .what }}</s><span>{{ .why }}</span></li>{{ end }}</ul>
+  <p class="cs-note">{{ $p.goals.note }}</p>
+</section>
+
+<section class="ej-work">
+  <h2>More projects</h2>
+  {{- $others := slice }}
+  {{- range hugo.Data.home.projects.items }}{{ if ne (.link | default "" | relURL) $here }}{{ $others = $others | append . }}{{ end }}{{ end }}
+  {{ partial "project-cards.html" $others }}
+</section>
+</main>
+<script>
+/* Draws: page behaviour for the Wearwise case study */
+(function () {
+  var $ = function (q, e) { return Array.prototype.slice.call((e || document).querySelectorAll(q)); };
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function press(set, b) { set.forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); }
+
+  /* Pick a morning */
+  var asks = $('.ww-ask button'), why = $('.ww-ask p')[0], rail = $('.ww-rail li');
+  asks.forEach(function (b) { b.addEventListener('click', function () {
+    press(asks, b); why.textContent = b.dataset.why;
+    var p = b.dataset.pick.split(' ');
+    rail.forEach(function (g) { g.classList.toggle('on', p.indexOf(g.dataset.g) > -1); });
+  }); });
+
+  /* The day */
+  var dots = $('.ww-day button'), said = $('.ww-moments > div');
+  dots.forEach(function (b, i) { b.addEventListener('click', function () {
+    press(dots, b); said.forEach(function (s, k) { s.classList.toggle('on', k === i); });
+  }); });
+
+  /* The phone follows the step you are reading */
+  var stick = $('.ww-stick')[0], steps = $('.ww-walk > ol > li'), shots = $('.ww-scr img', stick), navs = $('.ww-nav', stick);
+  function show(n) { [steps, shots, navs].forEach(function (set) { set.forEach(function (el, i) { el.classList.toggle('on', i === n); }); }); }
+  show(0);
+  if (window.IntersectionObserver) {
+    var io = new IntersectionObserver(function (h) { h.forEach(function (e) { if (e.isIntersecting) show(steps.indexOf(e.target)); }); }, { rootMargin: '-50% 0px -50% 0px' });
+    steps.forEach(function (s) { io.observe(s); });
+  }
+
+  /* Cost per wear */
+  var cost = $('.ww-cost')[0], r = $('input', cost)[0], out = $('output strong', cost)[0], worn = $('label b', cost)[0];
+  function sum() {
+    var n = +r.value; out.textContent = '\u20B9' + Math.round(cost.dataset.price / n).toLocaleString('en-IN');
+    worn.textContent = n + (n === 1 ? ' time' : ' times'); r.style.setProperty('--f', (n - 1) / (r.max - 1) * 100 + '%');
+  }
+  r.addEventListener('input', sum); sum();
+
+  /* This or that */
+  var picks = $('.ww-picks > div'), all = $('.ww-all')[0];
+  function open(c, on) { c.classList.toggle('open', on); $('p span', c)[0].hidden = !on; }
+  picks.forEach(function (c) { open(c, false); $('button', c).forEach(function (b) { b.addEventListener('click', function () { press($('button', c), b); open(c, true); }); }); });
+  all.addEventListener('click', function () { picks.forEach(function (c) { open(c, true); }); });
+
+  /* Animate when seen */
+  if (window.IntersectionObserver && !calm) $('[data-watch]').forEach(function (el) {
+    el.classList.add('wait');
+    new IntersectionObserver(function (h, o) { if (h[0].isIntersecting) { o.disconnect(); el.classList.add('go'); } }, { threshold: .4 }).observe(el);
+  });
+})();
+</script>
+{{ end }}

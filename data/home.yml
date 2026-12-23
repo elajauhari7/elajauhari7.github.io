@@ -1,0 +1,153 @@
+# All homepage text lives here. Edit, save, and the page refreshes itself.
+
+name: Ela Jauhari
+role: Lead product designer
+
+menu:
+  - { name: About,    link: "#about" }
+  - { name: Projects, link: "#projects" }
+  - { name: Artwork,  link: "#artwork" }
+  - { name: Contact,  link: "#contact" }
+
+hero:
+  heading: I make complicated products simple.
+  text: Hi, I'm Ela, a lead product designer in Bengaluru.
+  button: See my projects
+  link: "#projects"
+  photo: images/ela.jpg
+  photo_alt: Black and white portrait of Ela
+
+about:
+  title: About me
+  photo: images/intuit-summit.webp
+  photo_alt: Audience at the Intuit Product and Design Summit in Bengaluru
+  art: images/coloring.webp
+  art_alt: "A finished coloring page: a woman with curly hair daydreams beside her laptop, with coffee, plants and fairy lights around her"
+  # Pick a bio: me, plain, story or short. The first line shows large.
+  use: me
+  bios:
+    me:
+      - I'm a product designer who doesn't stop at design. I research, prototype, build with AI and help get it shipped.
+      - Right now I design and build AI agents, tools that take on tasks for you, to help infrastructure teams plan their work. Some days that's user interviews. Some days it's a working prototype.
+      - Before that, I spent three and a half years at PayPal, making it easier to report a problem with a payment.
+      - "Away from work, I'm out cycling or up to my elbows in art: mandalas, lippan art and coloring books."
+      - Yes, coloring books. Highly recommend!
+    plain:
+      - I'm a lead product designer with more than 10 years of experience. Right now I design AI tools at Sitetracker.
+      - Sitetracker's software helps companies build and look after big projects in telecom, clean energy and EV charging. I design AI that helps those teams plan the work, while keeping people in control.
+      - Before that, I spent three and a half years at PayPal, making it easier to report a problem with a payment.
+      - Away from work I draw mandalas, zentangles (small repeating patterns) and ink sketches. It keeps my eye for detail sharp.
+    story:
+      - Nobody opens a payment dispute on a good day. They're worried, they're in a hurry, and the form is asking for words they don't know.
+      - Those are the moments I design for. I spent three and a half years on them at PayPal. Now I'm at Sitetracker, designing AI that takes on repetitive work and keeps people in control.
+      - I have more than 10 years of experience and one method. Find where people get stuck, then clear the path.
+      - When I'm not doing that, I'm drawing, one very patient ink line at a time.
+    short:
+      - I make complicated products simple. Right now, that means AI tools at Sitetracker.
+      - 10+ years in design. Before this, PayPal, Cimpress, Aptean, Sigtuple and Xenneo Tech. Based in Bengaluru, usually holding a pen.
+
+experience:
+  title: Where I've worked
+  items:
+    - { company: Sitetracker, role: Lead Product Designer, years: 2026 to now,  work: AI that helps teams plan field work }
+    - { company: PayPal,      role: Senior UX Designer,    years: 2022 to 2026, work: Payment problems and buyer protection }
+    - { company: Cimpress,    role: Senior UX Designer,    years: 2021 to 2022, work: A 3D packaging tool that lifted online orders by 18% }
+    - { company: Aptean,      role: UX Designer,           years: 2019 to 2021, work: Simpler dashboards for business software }
+    - { company: Sigtuple,    role: UX/UI Designer,        years: 2018 to 2019, work: AI screening tools for medical teams }
+    - { company: Xenneo Tech, role: UX/UI Designer,        years: 2016 to 2018, work: "Healthcare, finance and matrimonial products" }
+
+projects:
+  title: Projects
+  # No link yet? Leave "link" out and the card says "Case study coming soon".
+  # "tone" is the card colour: blue, black, grey, sky, yellow or lilac.
+  # "image" is the picture on the homepage card. Add "shape: screen" if it is wider than it is tall.
+  # "tag" is the small label at the top of a card. It is optional.
+  items:
+    - title: Dispute filing experience
+      tone: blue
+      caption: Making it easier to report a problem with a PayPal payment.
+      cover_big: 11 to 6 min
+      cover_small: average time to file a dispute
+      icon: dispute
+      image: images/disputes/preview.webp
+      link: projects/dispute-filing/
+    - title: Say it. Sorted.
+      tone: black
+      caption: An AI agent that does the paperwork when a payment goes wrong.
+      icon: agent
+      tag: Vision, not live
+      cover_big: 6 to 2 min
+      cover_small: the goal for reporting a problem
+      image: images/agent/preview.webp
+      link: projects/say-it-sorted/
+    - title: Spark
+      shape: screen
+      tone: yellow
+      caption: The one screen PayPal's support team uses during a call. Built on Salesforce.
+      icon: headset
+      tag: Internal tool
+      cover_big: 72 seconds saved per call
+      cover_small: on calls to PayPal support
+      image: images/spark/three.webp
+      link: projects/spark/
+    - title: Wearwise
+      tone: grey
+      caption: Wear more of what you own.
+      icon: wear
+      cover_big: 3 seconds
+      cover_small: the goal for deciding what to wear
+      image: images/wearwise/preview.webp
+      link: projects/wearwise/
+    - title: Watchtower
+      shape: screen
+      tone: blue
+      caption: An AI agent that watches charging and solar sites, and writes one good ticket when a fault is real.
+      icon: eye
+      tag: AI agent
+      cover_big: AI watches, people decide
+      cover_small: the idea behind the design
+      image: images/watchtower/preview.webp
+      link: projects/watchtower/
+    - title: Caretaker
+      shape: screen
+      tone: black
+      caption: AI agents that find broken solar, plan the trip, check the repair and claim the money back.
+      icon: route
+      tag: AI agents
+      cover_big: 5 days off, not 30
+      cover_small: one broken solar system, an example
+      image: images/caretaker/preview.webp
+      link: projects/caretaker/
+    - title: Lollipop
+      tone: sky
+      caption: A small PayPal widget that brings your deals to any shop.
+      icon: pop
+      tag: UI and visual design
+      cover_big: One tap, and deals pop out
+      cover_small: 56 pixels tall, and it says hello 36 ways
+      image: images/lollipop/screens.webp
+      link: projects/lollipop/
+
+artwork:
+  title: Artwork
+  text: Mandalas, zentangles and sketches, mostly in pen and ink.
+  instagram: "@ela_doodleart"
+  instagram_link: https://www.instagram.com/ela_doodleart
+  more: See all 30 pieces
+  more_link: https://v0-ela-jauhari.vercel.app/artworks
+  items:
+    - { id: 621843_7fbae0eff04748a4a12510530c79bc54, alt: "Melting ice pop drawn entirely in small ink dots" }
+    - { id: 621843_f082c029377644bb855c60b01142a78d, alt: Detailed pencil drawing of an eye }
+    - { id: 621843_bad3bb8022654bb9b6d4d1a173818b91, alt: Ink mountains under a dotted sky }
+    - { id: 621843_ffa14c1d9fa84d13917e16a16e9b2475, alt: Large flower-shaped ink mandala on paper }
+    - { id: 621843_e0ae9779ffbb4e98b8f19bfdf777dc15, alt: Black and white pattern of folded petals }
+    - { id: 621843_729395b035aa4a82be02f4e29946d178, alt: Circle filled with dense ink patterns }
+
+contact:
+  title: Need a designer?
+  text: Tell me what's confusing your customers. I'd love to help.
+  email: ela.jauhari7@gmail.com
+
+social:
+  - { name: LinkedIn,  link: "https://www.linkedin.com/in/ela-jauhari-76b62b169/" }
+  - { name: Instagram, link: "https://www.instagram.com/ela_doodleart" }

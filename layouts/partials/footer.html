@@ -1,0 +1,14 @@
+{{- $h := hugo.Data.home -}}
+<footer class="ej-foot">
+  <span>&copy; {{ now.Year }} {{ $h.name }}. Made with care in Bengaluru, India.</span>
+  <div>
+    {{- range $h.social }}
+    <a href="{{ .link }}">{{ .name }}</a>
+    {{- end }}
+  </div>
+</footer>
+{{ range slice "jQurey/jquery.min.js" "slick/slick.min.js" "bootstrap/bootstrap.min.js" "wow-js/wow.min.js" "slider/slider.js" "facncybox/jquery.fancybox.js" -}}
+<script src="{{ printf "plugins/%s" . | relURL }}"></script>
+{{ end -}}
+{{ $script := resources.Get "js/script.js" | minify -}}
+<script src="{{ $script.RelPermalink }}"></script>
